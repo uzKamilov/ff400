@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>FF400 Reyting</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="config.js"></script>
+<style>
+:root{--bg:#faf6f9;--card:#fff;--line:#eddfe9;--text:#2b1424;--mute:#85697c;--brand:#a82682;--lime:#afcb1f;--gold:#e9b230;--silver:#a9b4c4;--bronze:#cd8650}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,"SF Pro Text",Roboto,system-ui,sans-serif;padding:16px 16px calc(92px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
+.brand{display:flex;align-items:center;gap:8px;color:var(--brand);font-size:12px;font-weight:800;letter-spacing:.16em;margin-bottom:8px}
+.brand img{height:44px}
+h1{font-size:23px;letter-spacing:-.02em;margin:2px 0}
+.sub{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:14px}
+.seg button{flex:1;border:0;background:none;color:var(--mute);font:600 14px inherit;font-family:inherit;padding:10px;border-radius:10px}
+.seg button.on{background:var(--brand);color:#fff}
+.hero{background:linear-gradient(135deg,#bd3095,#7d1861);border-color:transparent;color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.hero .sub{color:#ffffffc4}
+.place{font-size:56px;font-weight:800;line-height:1;letter-spacing:-.04em;color:#d3ee45}
+.val{font-size:24px;font-weight:700;text-align:right}
+.hint{margin-top:10px;font-size:14px;padding:12px 14px;border-radius:14px;background:#afcb1f26;border:1px solid var(--lime)}
+.podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:8px;align-items:end;margin-top:14px}
+.pod{background:var(--card);border:1px solid var(--c);border-radius:16px;text-align:center;padding:12px 6px;min-width:0}
+.pod.first{padding:22px 6px;background:linear-gradient(180deg,#e9b23030,var(--card))}
+.medal{display:block;width:40px;height:46px;margin:0 auto 8px;filter:drop-shadow(0 3px 5px #2b142433)}
+.ic{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ic .f{fill:currentColor;fill-opacity:.16;stroke:none}
+h2 .ic{color:var(--brand)}
+.pod b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod small{display:block;color:var(--mute);font-size:11px}
+.pod strong{display:block;color:var(--brand);margin-top:6px;font-size:16px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row i{font-style:normal;color:var(--mute);width:30px;text-align:center;font-weight:700;flex:none}
+.row div{flex:1;min-width:0}
+.row small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+.row.me{background:#a8268217;border-radius:12px;border-color:transparent}
+.prize{display:flex;gap:12px;align-items:center;padding:10px 0}
+.prize .medal{margin:0;flex:none}
+h2{font-size:16px;margin-bottom:6px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fffffff5;border-top:1px solid var(--line);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:600 12px inherit;font-family:inherit;padding:8px 0}
+nav button span{display:flex;justify-content:center;align-items:center;width:46px;height:30px;margin:0 auto 3px;border-radius:15px}
+nav button .ic{width:23px;height:23px;margin:0}
+nav button.on span{background:#a8268217}
+nav button.on{color:var(--brand)}
+label{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
+input,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--text);font:15px inherit;font-family:inherit;padding:11px}
+textarea{min-height:90px}
+.btn{width:100%;border:0;border-radius:12px;background:var(--brand);color:#fff;font:700 15px inherit;font-family:inherit;padding:13px;margin-top:12px}
+.btn.gold{background:var(--lime);color:#2b1424}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.empty{text-align:center;color:var(--mute);padding:28px 10px}
+pre{white-space:pre-wrap;font:13px/1.5 inherit;font-family:inherit;margin-top:10px}
+#splash{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff;transition:opacity .45s,visibility .45s}
+#splash.hide{opacity:0;visibility:hidden}
+#splash img{max-width:76vw;max-height:30vh;animation:in .7s both}
+#splash .word{font-size:46px;font-weight:900;font-style:italic;letter-spacing:-.03em;animation:in .7s both}
+#splash .ff{font-size:30px;font-weight:800;letter-spacing:.22em;padding-left:.22em;color:var(--brand);animation:in .7s .25s both}
+#splash .bar{width:140px;height:3px;border-radius:3px;background:#a8268220;overflow:hidden;margin-top:8px}
+#splash .bar:after{content:"";display:block;height:100%;background:var(--lime);animation:fill 1.6s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fill{from{width:0}to{width:100%}}
+</style>
+</head>
+<body>
+<div id="splash"><img src="logo.png" alt="Tez-Tez" onerror="this.outerHTML='<div class=word>TEZ-TEZ</div>'"><div class="ff">FF-400</div><div class="bar"></div></div>
+<header><div class="brand"><img src="logo.png" alt="Tez-Tez">FF-400</div><h1 id="title">Reyting</h1><div class="sub" id="season"></div></header>
+<main id="main"><div class="empty">Yuklanmoqda…</div></main>
+<nav id="nav"></nav>
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#faf6f9'); tg.setBackgroundColor('#faf6f9'); } catch(e){} }
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S, tab = 'me', by = 'count';
+const COLORS = ['var(--gold)','var(--silver)','var(--bronze)'];
+const PATHS = {
+  box:'<path class="f" d="M12 3l8 4.3v9.4L12 21l-8-4.3V7.3z"/><path d="M12 3l8 4.3v9.4L12 21l-8-4.3V7.3zM4 7.3l8 4.3 8-4.3M12 11.6V21M8 5.2l8 4.3v3.4"/>',
+  scale:'<path class="f" d="M7 8h10l3 12H4z"/><path d="M7 8h10l3 12H4z"/><circle cx="12" cy="5.5" r="2.5"/><path d="M12 17v-4.5l2-1"/>',
+  user:'<circle class="f" cx="12" cy="8" r="4"/><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',
+  cup:'<path class="f" d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4v1.5A3.5 3.5 0 007.500 11M17 6h3v1.5a3.5 3.5 0 01-3.500 3.500M12 14v4M8 20.5h8M9.500 18h5"/>',
+  gift:'<path class="f" d="M5 12h14v9H5z"/><path d="M5 12v9h14v-9M3.500 8h17v4h-17zM12 8v13M12 8C9 8 7 6.800 7 5.200S9.500 2.800 12 8zm0 0c3 0 5-1.200 5-2.800S14.500 2.800 12 8z"/>',
+  gear:'<circle class="f" cx="12" cy="12" r="7"/><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  send:'<path class="f" d="M21 3L3 10.500l7 3.500 3.500 7z"/><path d="M21 3L3 10.500l7 3.500 3.500 7zM10 14L21 3"/>'
+};
+const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`;
+const METAL = [['#ffe9a3','#e5a91c','#a8740a'],['#f4f7fb','#aeb9ca','#6f7b90'],['#f6cba4','#c9793f','#8d4c1f']];
+const medal = n => { const [a,b,c] = METAL[n-1]; return `<svg class="medal" viewBox="0 0 40 46" aria-label="${n}-o'rin">
+  <defs><linearGradient id="m${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>
+  <path d="M8 0h10l6 16H14z" fill="#a82682"/><path d="M32 0H22l-6 16h10z" fill="#afcb1f"/>
+  <circle cx="20" cy="28" r="17" fill="url(#m${n})"/><circle cx="20" cy="28" r="12.500" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.200"/>
+  <text x="20" y="33.500" text-anchor="middle" font-size="16" font-weight="800" fill="#2b1424">${n}</text></svg>`; };
+
+async function api(action, data = {}) {
+  const f = new FormData();
+  f.append('init', tg ? tg.initData : ''); f.append('action', action);
+  for (const k in data) f.append(k, data[k]);
+  const r = await fetch(window.FF400_API || 'api.php', {method:'POST', body:f});
+  let j; try { j = await r.json(); } catch(e) { throw new Error('Server javob bermadi (' + r.status + ')'); }
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+async function load() {
+  try { S = await api('state'); render(); }
+  catch(e) { $('#main').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+}
+const d = s => s.split('-').reverse().join('.');
+const num = x => (+x).toLocaleString('ru-RU', {maximumFractionDigits:2}).replace(/ /g,' ');
+const val = r => by === 'kg' ? num(r.kg) + ' kg' : r.cnt + ' ta';
+const seg = () => `<div class="seg"><button data-by="count" class="${by==='count'?'on':''}">${icon('box')}Yuk soni</button><button data-by="kg" class="${by==='kg'?'on':''}">${icon('scale')}Kilogramm</button></div>`;
+
+function render() {
+  const s = S.settings;
+  $('#title').textContent = s.title;
+  const left = Math.round((new Date(s.end) - new Date(S.today)) / 864e5);
+  $('#season').textContent = d(s.start) + ' – ' + d(s.end) + (S.today < s.start ? ' · hali boshlanmagan' : left < 0 ? ' · yakunlandi' : left === 0 ? ' · bugun oxirgi kun' : ' · ' + left + ' kun qoldi');
+  const tabs = [['me','user','Reytingim'],['top','cup','Top 100'],['prize','gift','Sovrinlar']];
+  if (S.admin) tabs.push(['admin','gear','Admin']);
+  $('#nav').innerHTML = tabs.map(t => `<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}"><span>${icon(t[1])}</span>${t[2]}</button>`).join('');
+  ({me:viewMe, top:viewTop, prize:viewPrize, admin:viewAdmin})[tab]();
+}
+
+function viewMe() {
+  const b = S.boards[by], m = b.me;
+  if (!S.customer) { $('#main').innerHTML = `<div class="card empty">Siz hali ro'yxatdan o'tmagansiz.<br><br>Botga <b>/start</b> bosing, telefon raqamingiz<br>va Tez-Tez ID raqamingizni yozing.</div>`; return; }
+  let hint = "Mavsumda hali yukingiz yo'q. Birinchi yuk bilan reytingga kirasiz.";
+  if (m) {
+    if (m.place <= 3) hint = `Siz sovrinli ${m.place}-o'rindasiz${S.settings[by+m.place] ? ': <b>' + esc(S.settings[by+m.place]) + '</b>' : ''}. O'rningizni saqlab qoling!`;
+    else { const gap = b.third - (by==='kg' ? m.kg : m.cnt);
+      hint = by==='kg' ? `Top 3 ga kirish uchun yana <b>${num(Math.floor(gap*100+1.5)/100)} kg</b> kerak.` : `Top 3 ga kirish uchun yana <b>${gap > 0 ? gap + 1 : 1} ta</b> yuk kerak.`; }
+  }
+  $('#main').innerHTML = seg() +
+    `<div class="card hero"><div><div class="sub">${esc(S.customer.code)}${S.customer.name ? ' · ' + esc(S.customer.name) : ''}</div><div class="place">${m ? '#' + m.place : '—'}</div><div class="sub">${b.total} ta mijoz orasida</div></div>
+     <div><div class="val">${m ? val(m) : '0'}</div><div class="sub" style="text-align:right">${m ? (by==='kg' ? m.cnt + ' ta yuk' : num(m.kg) + ' kg') : ''}</div></div></div>
+     <div class="hint">${hint}</div>
+     <div class="card"><h2>Mening yuklarim</h2>${S.parcels.length ? S.parcels.map(p => `<div class="row"><div>${esc(p.track)}<small>${d(p.day)}</small></div><b>${num(p.kg)} kg</b></div>`).join('') : '<div class="empty">Hozircha yuk yo\'q</div>'}</div>`;
+}
+
+function viewTop() {
+  const top = S.boards[by].top;
+  if (!top.length) { $('#main').innerHTML = seg() + '<div class="card empty">Mavsumda hali yuk kiritilmagan</div>'; return; }
+  const pod = i => { const r = top[i]; return r ? `<div class="pod ${i===0?'first':''}" style="--c:${COLORS[i]}">${medal(i+1)}<b>${esc(r.name)}${r.me?' (siz)':''}</b><small>${esc(r.code)}</small><strong>${val(r)}</strong></div>` : '<div></div>'; };
+  const rest = top.slice(3);
+  $('#main').innerHTML = seg() + `<div class="podium">${pod(1)}${pod(0)}${pod(2)}</div>` +
+    (rest.length ? `<div class="card">${rest.map(r => `<div class="row ${r.me?'me':''}"><i>${r.place}</i><div>${esc(r.name)}${r.me?' (siz)':''}<small>${esc(r.code)}</small></div><b>${val(r)}</b></div>`).join('')}</div>` : '');
+}
+
+function viewPrize() {
+  const s = S.settings;
+  const block = (k, title) => `<div class="card"><h2>${title}</h2>${[1,2,3].map(i => `<div class="prize">${medal(i)}<div>${s[k+i] ? '<b>' + esc(s[k+i]) + '</b>' : '<span class="sub">Tez orada e\'lon qilinadi</span>'}</div></div>`).join('')}</div>`;
+  $('#main').innerHTML = block('count', icon('box') + "Eng ko'p yuk buyurtma qilganlar") + block('kg', icon('scale') + "Eng ko'p kg qilganlar") +
+    `<div class="card"><h2>Qoidalar</h2><div class="sub" style="white-space:pre-line">${esc(s.rules)}</div></div>`;
+}
+
+function viewAdmin() {
+  const s = S.settings;
+  const inp = (k, l, t = 'text') => `<div><label>${l}</label><input id="s_${k}" type="${t}" value="${esc(s[k])}"></div>`;
+  $('#main').innerHTML = `
+  <div class="card"><h2>Yuklarni yangilash</h2><div class="sub">Mijozlar bazasi: ID, ism, telefon. Yuklar: ID, trek, kg (ixtiyoriy: ism, telefon, sana)</div>
+    <label>Excel yoki CSV fayl</label><input type="file" id="file" accept=".xlsx,.csv,.txt">
+    <label>yoki jadvalni nusxalab shu yerga qo'ying (sarlavhasi bilan)</label><textarea id="text"></textarea>
+    <button class="btn" data-do="import">Yuklash</button><pre id="r_import"></pre>
+    <label>Xato kiritilgan yukni o'chirish</label><input id="track" placeholder="Trek raqami"><button class="btn" data-do="delete">O'chirish</button></div>
+  <div class="card"><h2>Mavsum va sovrinlar</h2>${inp('title','Konkurs nomi')}
+    <div class="two">${inp('start','Boshlanishi','date')}${inp('end','Tugashi','date')}</div>
+    ${[1,2,3].map(i => inp('count'+i, 'Yuk soni — ' + i + "-o'rin sovrini")).join('')}
+    ${[1,2,3].map(i => inp('kg'+i, 'Kilogramm — ' + i + "-o'rin sovrini")).join('')}
+    <label>Qoidalar</label><textarea id="s_rules">${esc(s.rules)}</textarea>
+    <button class="btn" data-do="save">Saqlash</button>
+    <button class="btn gold" data-do="announce">${icon('send')}Sovrinlarni hammaga e'lon qilish</button></div>
+  <div class="card"><h2>G'oliblar (to'liq ma'lumot)</h2><button class="btn" data-do="winners">Ko'rsatish</button><pre id="r_win"></pre></div>`;
+}
+
+const notify = m => tg && tg.showAlert && tg.isVersionAtLeast('6.2') ? tg.showAlert(m) : alert(m);
+const ask = m => new Promise(ok => tg && tg.showConfirm && tg.isVersionAtLeast('6.2') ? tg.showConfirm(m, ok) : ok(confirm(m)));
+
+const actions = {
+  async import() {
+    const f = $('#file').files[0], t = $('#text').value.trim();
+    if (!f && !t) throw new Error('Fayl tanlang yoki jadval qo\'ying');
+    const r = await api('import', f ? {file:f} : {text:t});
+    const msg = (r.mode === 'customers' ? 'Mijozlar bazasi\n' : 'Yuklar\n') + `Yangi: ${r.new}\nYangilandi: ${r.updated}` + (r.no_phone ? `\nTelefonsiz (ro'yxatdan o'ta olmaydi): ${r.no_phone}` : '') + (r.outside ? `\nMavsum sanasidan tashqarida: ${r.outside}` : '') + (r.bad_count ? `\nO'tkazib yuborildi: ${r.bad_count}\n${r.bad.join('\n')}` : '');
+    S = await api('state'); render(); $('#r_import').textContent = msg;
+  },
+  async delete() {
+    const track = $('#track').value.trim(); if (!track || !await ask(track + " o'chirilsinmi?")) return;
+    const r = await api('delete', {track}); notify(r.deleted ? "O'chirildi" : 'Bunday trek topilmadi'); await load();
+  },
+  async save() {
+    const data = {}; for (const k in S.settings) data[k] = $('#s_' + k).value;
+    await api('save', data); await load(); notify('Saqlandi');
+  },
+  async announce() {
+    if (!await ask("Saqlangan sovrinlar botdagi hamma foydalanuvchiga yuborilsinmi?")) return;
+    let off = 0, n = 0;
+    while (off !== null) { const r = await api('announce', {offset:off}); n += r.sent; off = r.next; }
+    notify(n + ' kishiga yuborildi');
+  },
+  async winners() {
+    const w = await api('winners');
+    const f = (list, t) => t + '\n' + (list.map((r,i) => `${i+1}. ${r.code} ${r.name} — ${r.cnt} ta, ${num(r.kg)} kg ${r.phone ? '· ' + r.phone : ''}`).join('\n') || '—');
+    $('#r_win').textContent = f(w.count, 'YUK SONI') + '\n\n' + f(w.kg, 'KILOGRAMM');
+  }
+};
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); scrollTo(0,0); }
+  else if (b.dataset.by) { by = b.dataset.by; render(); }
+  else if (b.dataset.do) { b.disabled = true; try { await actions[b.dataset.do](); } catch(err) { notify(err.message); } b.disabled = false; }
+});
+const shown = new Promise(ok => setTimeout(ok, 1700));
+Promise.all([load(), shown]).then(() => $('#splash').classList.add('hide'));
+</script>
+</body>
+</html>
