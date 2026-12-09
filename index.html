@@ -161,10 +161,14 @@ function viewAdmin() {
   const s = S.settings;
   const inp = (k, l, t = 'text') => `<div><label>${l}</label><input id="s_${k}" type="${t}" value="${esc(s[k])}"></div>`;
   $('#main').innerHTML = `
-  <div class="card"><h2>Yuklarni yangilash</h2><div class="sub">Mijozlar bazasi: ID, ism, telefon. Yuklar: ID, trek, kg (ixtiyoriy: ism, telefon, sana)</div>
-    <label>Excel yoki CSV fayl</label><input type="file" id="file" accept=".xlsx,.csv,.txt">
-    <label>yoki jadvalni nusxalab shu yerga qo'ying (sarlavhasi bilan)</label><textarea id="text"></textarea>
-    <button class="btn" data-do="import">Yuklash</button><pre id="r_import"></pre>
+  <div class="card"><h2>Mijozlar bazasi</h2><div class="sub">Ustunlar: ID, ism (familiya), telefon. Qayta yuklasangiz eskilari yangilanadi, yangilari qo'shiladi.</div>
+    <label>Excel yoki CSV fayl</label><input type="file" id="f_customers" accept=".xlsx,.csv,.txt">
+    <label>yoki jadvalni nusxalab shu yerga qo'ying (sarlavhasi bilan)</label><textarea id="t_customers"></textarea>
+    <button class="btn" data-do="import" data-kind="customers">Mijozlar bazasini yuklash</button><pre id="r_customers"></pre></div>
+  <div class="card"><h2>Yuklar</h2><div class="sub">Ustunlar: ID, trek, kg (ixtiyoriy: sana). Har kuni yangi faylni yuklang: eski yuklar ikki marta sanalmaydi, trek raqami bo'yicha o'zi ajratadi.</div>
+    <label>Excel yoki CSV fayl</label><input type="file" id="f_parcels" accept=".xlsx,.csv,.txt">
+    <label>yoki jadvalni nusxalab shu yerga qo'ying (sarlavhasi bilan)</label><textarea id="t_parcels"></textarea>
+    <button class="btn" data-do="import" data-kind="parcels">Yuklarni yuklash</button><pre id="r_parcels"></pre>
     <label>Xato kiritilgan yukni o'chirish</label><input id="track" placeholder="Trek raqami"><button class="btn" data-do="delete">O'chirish</button></div>
   <div class="card"><h2>Mavsum va sovrinlar</h2>${inp('title','Konkurs nomi')}
     <div class="two">${inp('start','Boshlanishi','date')}${inp('end','Tugashi','date')}</div>
@@ -180,12 +184,12 @@ const notify = m => tg && tg.showAlert && tg.isVersionAtLeast('6.2') ? tg.showAl
 const ask = m => new Promise(ok => tg && tg.showConfirm && tg.isVersionAtLeast('6.2') ? tg.showConfirm(m, ok) : ok(confirm(m)));
 
 const actions = {
-  async import() {
-    const f = $('#file').files[0], t = $('#text').value.trim();
+  async import(b) {
+    const kind = b.dataset.kind, f = $('#f_' + kind).files[0], t = $('#t_' + kind).value.trim();
     if (!f && !t) throw new Error('Fayl tanlang yoki jadval qo\'ying');
-    const r = await api('import', f ? {file:f} : {text:t});
+    const r = await api('import', f ? {file:f, kind} : {text:t, kind});
     const msg = (r.mode === 'customers' ? 'Mijozlar bazasi\n' : 'Yuklar\n') + `Yangi: ${r.new}\nYangilandi: ${r.updated}` + (r.no_phone ? `\nTelefonsiz (ro'yxatdan o'ta olmaydi): ${r.no_phone}` : '') + (r.outside ? `\nMavsum sanasidan tashqarida: ${r.outside}` : '') + (r.bad_count ? `\nO'tkazib yuborildi: ${r.bad_count}\n${r.bad.join('\n')}` : '');
-    S = await api('state'); render(); $('#r_import').textContent = msg;
+    S = await api('state'); render(); $('#r_' + kind).textContent = msg;
   },
   async delete() {
     const track = $('#track').value.trim(); if (!track || !await ask(track + " o'chirilsinmi?")) return;
@@ -211,7 +215,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tab) { tab = b.dataset.tab; render(); scrollTo(0,0); }
   else if (b.dataset.by) { by = b.dataset.by; render(); }
-  else if (b.dataset.do) { b.disabled = true; try { await actions[b.dataset.do](); } catch(err) { notify(err.message); } b.disabled = false; }
+  else if (b.dataset.do) { b.disabled = true; try { await actions[b.dataset.do](b); } catch(err) { notify(err.message); } b.disabled = false; }
 });
 const shown = new Promise(ok => setTimeout(ok, 1700));
 Promise.all([load(), shown]).then(() => $('#splash').classList.add('hide'));
