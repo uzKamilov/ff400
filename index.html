@@ -108,6 +108,7 @@ const PATHS = {
   chart:'<path class="f" d="M5 12h4v8H5zM10 6h4v14h-4zM15 10h4v10h-4z"/><path d="M5 12h4v8H5zM10 6h4v14h-4zM15 10h4v10h-4zM3 20.500h18"/>',
   search:'<circle class="f" cx="11" cy="11" r="6.500"/><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',
   calendar:'<rect class="f" x="4" y="5" width="16" height="15" rx="3"/><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  eye:'<path class="f" d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
   back:'<path d="M15 5l-7 7 7 7"/>'
 };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`;
@@ -140,7 +141,7 @@ async function load() {
 }
 const d = s => s.split('-').reverse().join('.');
 const num = x => (+x).toLocaleString('ru-RU', {maximumFractionDigits:2}).replace(/ /g, ' ');
-const kgs = r => num(r.kg) + ' kg';
+const kgs = r => r.kg == null ? 'Yashirin' : num(r.kg) + ' kg';
 
 function render() {
   const s = S.settings;
@@ -190,6 +191,7 @@ const ADM = {
   parcels:   ['box',      'Yuklar',            "Excel yuklash, o'chirish"],
   find:      ['search',   'Mijozni topish',    "ID, ism yoki telefon bo'yicha"],
   prizes:    ['gift',     'Sovrinlar',         "3 ta sovrin va qoidalar"],
+  reveal:    ['eye',      'Natijalar',         "4-100 o'rin kilosini yashirish"],
   season:    ['calendar', 'Mavsum',            "Nomi, sanalar, filial"],
   winners:   ['cup',      "G'oliblar",         "Top 3 va telefonlari"],
   announce:  ['send',     "E'lon",             "Hammaga xabar yuborish"]
@@ -199,7 +201,7 @@ const importCard = (kind, cols, note) => `<div class="card"><div class="sub"><b>
   <label>Excel yoki CSV fayl</label><input type="file" id="f_${kind}" accept=".xlsx,.csv,.txt">
   <label>yoki jadvalni nusxalab shu yerga qo'ying (sarlavhasi bilan)</label><textarea id="t_${kind}"></textarea>
   <button class="btn" data-do="import" data-kind="${kind}">Yuklash</button>
-  <div class="prog" id="p_${kind}" hidden><i></i></div><div class="msg" id="r_${kind}" hidden></div></div>`;
+  <div class="prog" id="p_${kind}" hidden><i></i></div><div class="sub" id="c_${kind}" style="text-align:right;font-weight:700;margin-top:4px"></div><div class="msg" id="r_${kind}" hidden></div></div>`;
 
 const SEC = {
   stats: () => `<div id="adm_body" class="empty">Yuklanmoqda…</div>`,
@@ -212,6 +214,9 @@ const SEC = {
   season: () => `<div class="card">${fld('title','Konkurs nomi')}<div class="two">${fld('start','Boshlanishi','date')}${fld('end','Tugashi','date')}</div>
     ${fld('prefix','Filial prefiksi (ixtiyoriy)','text','Masalan: FF-')}<div class="sub" style="margin-top:6px">Bo'sh qolsa hamma mijoz ro'yxatdan o'ta oladi. «FF-» yozilsa, faqat filiali FF- bilan boshlanadigan mijozlar o'ta oladi.</div>
     <button class="btn" data-do="save">Saqlash</button></div>`,
+  reveal: () => { const o = String(S.settings.reveal) === '1'; return `<div class="card"><h2>${o ? 'Hozir: hammasi ochiq' : 'Hozir: 4-100 o\'rin yashirin'}</h2>
+    <div class="sub" style="margin-top:6px">1, 2, 3-o'rinlarning kilosi har doim hammaga ko'rinadi. Yashirilganda 4-100 o'rindagilarning kilosi boshqalarga «Yashirin» deb chiqadi (o'z natijasini har kim to'liq ko'radi). Konkurs tugagach ochib yuboring.</div>
+    <button class="btn ${o ? '' : 'gold'}" data-do="reveal" data-v="${o ? '0' : '1'}">${o ? 'Qayta yashirish' : "Hammaga ochish"}</button></div>`; },
   winners: () => `<div id="adm_body" class="empty">Yuklanmoqda…</div>`,
   announce: () => { const s = S.settings; const ok = [1,2,3].every(i => s['kg'+i]);
     return `<div class="card"><h2>Xabar ko'rinishi</h2><div class="msg" style="margin-top:6px">${esc(s.title)}\n${d(s.start)} – ${d(s.end)}\n\nEng ko'p kilogramm yuk olgan mijozlarga sovrinlar:\n🥇 ${esc(s.kg1 || '—')}\n🥈 ${esc(s.kg2 || '—')}\n🥉 ${esc(s.kg3 || '—')}</div>
@@ -261,7 +266,7 @@ function csvRows(text) {
   row.push(cell); rows.push(row);
   return rows;
 }
-async function* textBatches(text) { const rows = csvRows(text); for (let i = 0; i < rows.length; i += CHUNK) yield rows.slice(i, i + CHUNK); }
+async function* textBatches(text, prog = {}) { const rows = csvRows(text); for (let i = 0; i < rows.length; i += CHUNK) { prog.frac = Math.min(.99, (i + CHUNK) / rows.length); yield rows.slice(i, i + CHUNK); } }
 
 async function zipEntries(file) {
   const tailLen = Math.min(file.size, 65557);
@@ -328,7 +333,7 @@ async function* fileBatches(file, prog) {
   else if (ext === 'csv' || ext === 'txt') {
     const buf = await file.arrayBuffer(); let text;
     try { text = new TextDecoder('utf-8', {fatal: true}).decode(buf); } catch (_) { text = new TextDecoder('windows-1251').decode(buf); }
-    yield* textBatches(text);
+    yield* textBatches(text, prog);
   } else throw new Error('Faqat .xlsx yoki .csv fayl');
 }
 
@@ -337,10 +342,10 @@ const actions = {
     const kind = b.dataset.kind, f = $('#f_' + kind).files[0], t = $('#t_' + kind).value.trim();
     if (!f && !t) throw new Error("Fayl tanlang yoki jadval qo'ying");
     const pr = $('#p_' + kind), bar = pr.firstElementChild, out = $('#r_' + kind), prog = { frac: 0 };
-    pr.hidden = false; bar.style.width = '3%'; out.hidden = false; out.textContent = "O'qilmoqda…";
+    const pct = $('#c_' + kind); pct.textContent = '0%'; pr.hidden = false; bar.style.width = '2%'; out.hidden = false; out.textContent = "O'qilmoqda…";
     const tot = { new: 0, updated: 0, outside: 0, no_phone: 0, bad_count: 0, bad: [] };
     let header = null, seen = 0, mode = '', done = 0;
-    for await (let batch of (f ? fileBatches(f, prog) : textBatches(t))) {
+    for await (let batch of (f ? fileBatches(f, prog) : textBatches(t, prog))) {
       let rows, off;
       if (!header) {
         let skip = 0; while (skip < batch.length && !batch[skip].some(x => String(x).trim())) skip++;
@@ -352,14 +357,19 @@ const actions = {
       done += batch.length; mode = r.mode;
       for (const k of ['new', 'updated', 'outside', 'no_phone', 'bad_count']) tot[k] += r[k] || 0;
       if (tot.bad.length < 8) tot.bad.push(...r.bad.slice(0, 8 - tot.bad.length));
-      bar.style.width = Math.max(4, Math.round(prog.frac * 100)) + '%';
-      out.textContent = 'Yuborildi: ' + num(done) + ' ta qator…';
+      const pc = Math.max(1, Math.round(prog.frac * 100));
+      bar.style.width = pc + '%'; pct.textContent = pc + '%';
+      out.textContent = 'Yuklanmoqda… ' + pc + '%\n' + num(done) + ' ta qator yuborildi';
     }
     if (!header) throw new Error("Fayl bo'sh");
-    bar.style.width = '100%';
+    bar.style.width = '100%'; pct.textContent = '100%';
     out.textContent = (mode === 'customers' ? 'Mijozlar bazasi yuklandi' : 'Yuklar yuklandi') + `\nYangi: ${num(tot.new)}\nYangilandi: ${num(tot.updated)}` +
       (tot.no_phone ? `\nTelefonsiz (ro'yxatdan o'ta olmaydi): ${num(tot.no_phone)}` : '') + (tot.outside ? `\nMavsum sanasidan tashqarida: ${num(tot.outside)}` : '') +
       (tot.bad_count ? `\nO'tkazib yuborildi: ${num(tot.bad_count)}\n${tot.bad.join('\n')}` : '');
+  },
+  async reveal(b) {
+    if (b.dataset.v === '1' && !await ask("4-100 o'rin natijalari hammaga ochilsinmi?")) return;
+    await api('save', {reveal: b.dataset.v}); S = await api('state'); render(); notify(b.dataset.v === '1' ? 'Hammaga ochildi' : 'Yashirildi');
   },
   async delete() {
     const track = $('#track').value.trim(); if (!track || !await ask(track + " o'chirilsinmi?")) return;
