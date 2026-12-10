@@ -65,6 +65,23 @@ pre{white-space:pre-wrap;font:13px/1.5 inherit;font-family:inherit;margin-top:10
 #splash .bar:after{content:"";display:block;height:100%;background:var(--lime);animation:fill 1.6s ease-out both}
 @keyframes in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes fill{from{width:0}to{width:100%}}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 14px;text-align:left;color:var(--text);font:700 15px inherit;font-family:inherit;display:flex;flex-direction:column;gap:8px;min-height:92px}
+.tile .ic{width:28px;height:28px;margin:0;color:var(--brand)}
+.tile small{font-weight:500;color:var(--mute);font-size:12px;line-height:1.3}
+.back{border:0;background:none;color:var(--brand);font:700 14px inherit;font-family:inherit;padding:10px 0 0;display:flex;align-items:center;gap:2px}
+.back .ic{margin:0;width:1.1em;height:1.1em}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:24px;letter-spacing:-.02em}
+.stat span{font-size:12px;color:var(--mute)}
+.prog{height:8px;background:#a8268220;border-radius:8px;overflow:hidden;margin-top:12px}
+.prog[hidden]{display:none}
+.prog i{display:block;height:100%;width:0;background:var(--lime);transition:width .25s}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:#afcb1f3a;color:#556600}
+.badge.no{background:#a826821c;color:var(--brand)}
+.mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:600 13px inherit;font-family:inherit;color:var(--brand);flex:none}
+.msg{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:12px;margin-top:12px;font-size:14px;white-space:pre-line}
 </style>
 </head>
 <body>
@@ -77,16 +94,21 @@ const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#faf6f9'); tg.setBackgroundColor('#faf6f9'); } catch(e){} }
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S, tab = 'me', by = 'count';
+let S, tab = 'me', adm = null;
 const COLORS = ['var(--gold)','var(--silver)','var(--bronze)'];
 const PATHS = {
   box:'<path class="f" d="M12 3l8 4.3v9.4L12 21l-8-4.3V7.3z"/><path d="M12 3l8 4.3v9.4L12 21l-8-4.3V7.3zM4 7.3l8 4.3 8-4.3M12 11.6V21M8 5.2l8 4.3v3.4"/>',
   scale:'<path class="f" d="M7 8h10l3 12H4z"/><path d="M7 8h10l3 12H4z"/><circle cx="12" cy="5.5" r="2.5"/><path d="M12 17v-4.5l2-1"/>',
   user:'<circle class="f" cx="12" cy="8" r="4"/><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',
+  users:'<circle class="f" cx="9" cy="8" r="3.5"/><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 4.800a3.500 3.500 0 010 6.400M18 14.800c2 .6 3.200 2.300 3.500 5.200"/>',
   cup:'<path class="f" d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4v1.5A3.5 3.5 0 007.500 11M17 6h3v1.5a3.5 3.5 0 01-3.500 3.500M12 14v4M8 20.5h8M9.500 18h5"/>',
   gift:'<path class="f" d="M5 12h14v9H5z"/><path d="M5 12v9h14v-9M3.500 8h17v4h-17zM12 8v13M12 8C9 8 7 6.800 7 5.200S9.500 2.800 12 8zm0 0c3 0 5-1.200 5-2.800S14.500 2.800 12 8z"/>',
   gear:'<circle class="f" cx="12" cy="12" r="7"/><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
-  send:'<path class="f" d="M21 3L3 10.500l7 3.500 3.500 7z"/><path d="M21 3L3 10.500l7 3.500 3.500 7zM10 14L21 3"/>'
+  send:'<path class="f" d="M21 3L3 10.500l7 3.500 3.500 7z"/><path d="M21 3L3 10.500l7 3.500 3.500 7zM10 14L21 3"/>',
+  chart:'<path class="f" d="M5 12h4v8H5zM10 6h4v14h-4zM15 10h4v10h-4z"/><path d="M5 12h4v8H5zM10 6h4v14h-4zM15 10h4v10h-4zM3 20.500h18"/>',
+  search:'<circle class="f" cx="11" cy="11" r="6.500"/><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',
+  calendar:'<rect class="f" x="4" y="5" width="16" height="15" rx="3"/><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>'
 };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`;
 const METAL = [['#ffe9a3','#e5a91c','#a8740a'],['#f4f7fb','#aeb9ca','#6f7b90'],['#f6cba4','#c9793f','#8d4c1f']];
@@ -95,6 +117,7 @@ const medal = n => { const [a,b,c] = METAL[n-1]; return `<svg class="medal" view
   <path d="M8 0h10l6 16H14z" fill="#a82682"/><path d="M32 0H22l-6 16h10z" fill="#afcb1f"/>
   <circle cx="20" cy="28" r="17" fill="url(#m${n})"/><circle cx="20" cy="28" r="12.500" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.200"/>
   <text x="20" y="33.500" text-anchor="middle" font-size="16" font-weight="800" fill="#2b1424">${n}</text></svg>`; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function api(action, data = {}) {
   const f = new FormData();
@@ -102,17 +125,22 @@ async function api(action, data = {}) {
   for (const k in data) f.append(k, data[k]);
   const r = await fetch(window.FF400_API || 'api.php', {method:'POST', body:f});
   let j; try { j = await r.json(); } catch(e) { throw new Error('Server javob bermadi (' + r.status + ')'); }
-  if (j.error) throw new Error(j.error);
+  if (j.error) { const e = new Error(j.error); e.fatal = true; throw e; }
   return j;
+}
+async function apiRetry(action, data, tries = 3) {
+  for (let i = 0; ; i++) {
+    try { return await api(action, data); }
+    catch (e) { if (e.fatal || i >= tries - 1) throw e; await sleep(900 * (i + 1)); }
+  }
 }
 async function load() {
   try { S = await api('state'); render(); }
   catch(e) { $('#main').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
 }
 const d = s => s.split('-').reverse().join('.');
-const num = x => (+x).toLocaleString('ru-RU', {maximumFractionDigits:2}).replace(/ /g,' ');
-const val = r => by === 'kg' ? num(r.kg) + ' kg' : r.cnt + ' ta';
-const seg = () => `<div class="seg"><button data-by="count" class="${by==='count'?'on':''}">${icon('box')}Yuk soni</button><button data-by="kg" class="${by==='kg'?'on':''}">${icon('scale')}Kilogramm</button></div>`;
+const num = x => (+x).toLocaleString('ru-RU', {maximumFractionDigits:2}).replace(/ /g, ' ');
+const kgs = r => num(r.kg) + ' kg';
 
 function render() {
   const s = S.settings;
@@ -126,96 +154,243 @@ function render() {
 }
 
 function viewMe() {
-  const b = S.boards[by], m = b.me;
+  const b = S.boards.kg, m = b.me;
   if (!S.customer) { $('#main').innerHTML = `<div class="card empty">Siz hali ro'yxatdan o'tmagansiz.<br><br>Botga <b>/start</b> bosing, telefon raqamingiz<br>va Tez-Tez ID raqamingizni yozing.</div>`; return; }
   let hint = "Mavsumda hali yukingiz yo'q. Birinchi yuk bilan reytingga kirasiz.";
   if (m) {
-    if (m.place <= 3) hint = `Siz sovrinli ${m.place}-o'rindasiz${S.settings[by+m.place] ? ': <b>' + esc(S.settings[by+m.place]) + '</b>' : ''}. O'rningizni saqlab qoling!`;
-    else { const gap = b.third - (by==='kg' ? m.kg : m.cnt);
-      hint = by==='kg' ? `Top 3 ga kirish uchun yana <b>${num(Math.floor(gap*100+1.5)/100)} kg</b> kerak.` : `Top 3 ga kirish uchun yana <b>${gap > 0 ? gap + 1 : 1} ta</b> yuk kerak.`; }
+    if (m.place <= 3) hint = `Siz sovrinli ${m.place}-o'rindasiz${S.settings['kg'+m.place] ? ': <b>' + esc(S.settings['kg'+m.place]) + '</b>' : ''}. O'rningizni saqlab qoling!`;
+    else hint = `Top 3 ga kirish uchun yana <b>${num(Math.max(b.third - m.kg, 0) + 0.01)} kg</b> kerak.`;
   }
-  $('#main').innerHTML = seg() +
-    `<div class="card hero"><div><div class="sub">${esc(S.customer.code)}${S.customer.name ? ' · ' + esc(S.customer.name) : ''}</div><div class="place">${m ? '#' + m.place : '—'}</div><div class="sub">${b.total} ta mijoz orasida</div></div>
-     <div><div class="val">${m ? val(m) : '0'}</div><div class="sub" style="text-align:right">${m ? (by==='kg' ? m.cnt + ' ta yuk' : num(m.kg) + ' kg') : ''}</div></div></div>
+  $('#main').innerHTML =
+    `<div class="card hero"><div><div class="sub">${esc(S.customer.code)}${S.customer.name ? ' · ' + esc(S.customer.name) : ''}</div><div class="place">${m ? '#' + m.place : '—'}</div><div class="sub">${num(b.total)} ta mijoz orasida</div></div>
+     <div><div class="val">${m ? kgs(m) : '0 kg'}</div><div class="sub" style="text-align:right">${m ? m.cnt + ' ta yuk' : ''}</div></div></div>
      <div class="hint">${hint}</div>
      <div class="card"><h2>Mening yuklarim</h2>${S.parcels.length ? S.parcels.map(p => `<div class="row"><div>${esc(p.track)}<small>${d(p.day)}</small></div><b>${num(p.kg)} kg</b></div>`).join('') : '<div class="empty">Hozircha yuk yo\'q</div>'}</div>`;
 }
 
 function viewTop() {
-  const top = S.boards[by].top;
-  if (!top.length) { $('#main').innerHTML = seg() + '<div class="card empty">Mavsumda hali yuk kiritilmagan</div>'; return; }
-  const pod = i => { const r = top[i]; return r ? `<div class="pod ${i===0?'first':''}" style="--c:${COLORS[i]}">${medal(i+1)}<b>${esc(r.name)}${r.me?' (siz)':''}</b><small>${esc(r.code)}</small><strong>${val(r)}</strong></div>` : '<div></div>'; };
+  const top = S.boards.kg.top;
+  if (!top.length) { $('#main').innerHTML = '<div class="card empty">Mavsumda hali yuk kiritilmagan</div>'; return; }
+  const pod = i => { const r = top[i]; return r ? `<div class="pod ${i===0?'first':''}" style="--c:${COLORS[i]}">${medal(i+1)}<b>${esc(r.name)}${r.me?' (siz)':''}</b><small>${esc(r.code)}</small><strong>${kgs(r)}</strong></div>` : '<div></div>'; };
   const rest = top.slice(3);
-  $('#main').innerHTML = seg() + `<div class="podium">${pod(1)}${pod(0)}${pod(2)}</div>` +
-    (rest.length ? `<div class="card">${rest.map(r => `<div class="row ${r.me?'me':''}"><i>${r.place}</i><div>${esc(r.name)}${r.me?' (siz)':''}<small>${esc(r.code)}</small></div><b>${val(r)}</b></div>`).join('')}</div>` : '');
+  $('#main').innerHTML = `<div class="podium" style="margin-top:6px">${pod(1)}${pod(0)}${pod(2)}</div>` +
+    (rest.length ? `<div class="card">${rest.map(r => `<div class="row ${r.me?'me':''}"><i>${r.place}</i><div>${esc(r.name)}${r.me?' (siz)':''}<small>${esc(r.code)}</small></div><b>${kgs(r)}</b></div>`).join('')}</div>` : '');
 }
 
 function viewPrize() {
   const s = S.settings;
-  const block = (k, title) => `<div class="card"><h2>${title}</h2>${[1,2,3].map(i => `<div class="prize">${medal(i)}<div>${s[k+i] ? '<b>' + esc(s[k+i]) + '</b>' : '<span class="sub">Tez orada e\'lon qilinadi</span>'}</div></div>`).join('')}</div>`;
-  $('#main').innerHTML = block('count', icon('box') + "Eng ko'p yuk buyurtma qilganlar") + block('kg', icon('scale') + "Eng ko'p kg qilganlar") +
+  $('#main').innerHTML = `<div class="card"><h2>${icon('scale')}Eng ko'p kilogramm yuk olganlar</h2>${[1,2,3].map(i => `<div class="prize">${medal(i)}<div>${s['kg'+i] ? '<b>' + esc(s['kg'+i]) + '</b>' : '<span class="sub">Tez orada e\'lon qilinadi</span>'}</div></div>`).join('')}</div>` +
     `<div class="card"><h2>Qoidalar</h2><div class="sub" style="white-space:pre-line">${esc(s.rules)}</div></div>`;
 }
 
+/* ================= ADMIN ================= */
+const ADM = {
+  stats:     ['chart',    'Statistika',        "Mijozlar, yuklar, jami kg"],
+  customers: ['users',    'Mijozlar bazasi',   "Excel yuklash"],
+  parcels:   ['box',      'Yuklar',            "Excel yuklash, o'chirish"],
+  find:      ['search',   'Mijozni topish',    "ID, ism yoki telefon bo'yicha"],
+  prizes:    ['gift',     'Sovrinlar',         "3 ta sovrin va qoidalar"],
+  season:    ['calendar', 'Mavsum',            "Nomi, sanalar, filial"],
+  winners:   ['cup',      "G'oliblar",         "Top 3 va telefonlari"],
+  announce:  ['send',     "E'lon",             "Hammaga xabar yuborish"]
+};
+const fld = (k, l, t = 'text', ph = '') => `<div><label>${l}</label><input class="fld" data-k="${k}" type="${t}" value="${esc(S.settings[k] ?? '')}" placeholder="${esc(ph)}"></div>`;
+const importCard = (kind, cols, note) => `<div class="card"><div class="sub"><b>Ustunlar:</b> ${cols}</div><div class="sub" style="margin-top:6px">${note}</div>
+  <label>Excel yoki CSV fayl</label><input type="file" id="f_${kind}" accept=".xlsx,.csv,.txt">
+  <label>yoki jadvalni nusxalab shu yerga qo'ying (sarlavhasi bilan)</label><textarea id="t_${kind}"></textarea>
+  <button class="btn" data-do="import" data-kind="${kind}">Yuklash</button>
+  <div class="prog" id="p_${kind}" hidden><i></i></div><div class="msg" id="r_${kind}" hidden></div></div>`;
+
+const SEC = {
+  stats: () => `<div id="adm_body" class="empty">Yuklanmoqda…</div>`,
+  customers: () => importCard('customers', 'ID, ism (familiya), telefon, filial (pickupPoint)', "Katta fayl (100 mingdan ortiq qator) ham bo'ladi, bir necha daqiqa oladi. Qayta yuklasangiz eskilari yangilanadi, yangilari qo'shiladi."),
+  parcels: () => importCard('parcels', 'ID, trek, kg (ixtiyoriy: sana)', "Har kuni yangi faylni yuklang: avvalgi yuklar ikki marta sanalmaydi, trek raqami bo'yicha o'zi ajratadi.") +
+    `<div class="card"><h2>Xato yukni o'chirish</h2><input id="track" placeholder="Trek raqami"><button class="btn" data-do="delete">O'chirish</button></div>`,
+  find: () => `<div class="card"><label>ID, ism yoki telefon (kamida 3 belgi)</label><input id="q" placeholder="Masalan: FAR1234"><button class="btn" data-do="find">Qidirish</button></div><div id="adm_body"></div>`,
+  prizes: () => `<div class="card"><div class="sub">Eng ko'p kilogramm yuk olgan 3 mijozga:</div>${[1,2,3].map(i => fld('kg'+i, i + "-o'rin sovrini")).join('')}
+    <label>Qoidalar</label><textarea class="fld" data-k="rules">${esc(S.settings.rules)}</textarea><button class="btn" data-do="save">Saqlash</button></div>`,
+  season: () => `<div class="card">${fld('title','Konkurs nomi')}<div class="two">${fld('start','Boshlanishi','date')}${fld('end','Tugashi','date')}</div>
+    ${fld('prefix','Filial prefiksi (ixtiyoriy)','text','Masalan: FF-')}<div class="sub" style="margin-top:6px">Bo'sh qolsa hamma mijoz ro'yxatdan o'ta oladi. «FF-» yozilsa, faqat filiali FF- bilan boshlanadigan mijozlar o'ta oladi.</div>
+    <button class="btn" data-do="save">Saqlash</button></div>`,
+  winners: () => `<div id="adm_body" class="empty">Yuklanmoqda…</div>`,
+  announce: () => { const s = S.settings; const ok = [1,2,3].every(i => s['kg'+i]);
+    return `<div class="card"><h2>Xabar ko'rinishi</h2><div class="msg" style="margin-top:6px">${esc(s.title)}\n${d(s.start)} – ${d(s.end)}\n\nEng ko'p kilogramm yuk olgan mijozlarga sovrinlar:\n🥇 ${esc(s.kg1 || '—')}\n🥈 ${esc(s.kg2 || '—')}\n🥉 ${esc(s.kg3 || '—')}</div>
+      ${ok ? '' : '<div class="sub" style="margin-top:8px">Avval «Sovrinlar» bo\'limida 3 ta sovrinni yozib saqlang.</div>'}
+      <button class="btn gold" data-do="announce" ${ok ? '' : 'disabled'}>${icon('send')}Botdagi hammaga yuborish</button><div class="msg" id="r_ann" hidden></div></div>`; }
+};
+const HOOK = {
+  async stats() {
+    const r = await api('stats'); const T = [['customers','Mijozlar bazasida'],['with_phone','Telefoni bor'],['registered',"Ro'yxatdan o'tgan"],['users','Botga kirganlar'],['parcels','Mavsumdagi yuklar'],['active','Yuki bor mijozlar'],['kg','Jami kg']];
+    $('#adm_body').className = ''; $('#adm_body').innerHTML = '<div class="stats">' + T.map(t => `<div class="stat"><b>${num(r[t[0]])}</b><span>${t[1]}</span></div>`).join('') + '</div>';
+  },
+  async winners() {
+    const w = (await api('winners')).kg; $('#adm_body').className = '';
+    $('#adm_body').innerHTML = w.length ? `<div class="card">${w.map((r, i) => `<div class="row">${medal(i+1)}<div><b>${esc(r.name || 'Mijoz')}</b><small>${esc(r.code)} · ${num(r.kg)} kg · ${r.cnt} ta yuk</small><small>${r.phone ? '+998' + esc(r.phone) : "telefon yo'q"}</small></div></div>`).join('')}</div>` : '<div class="card empty">Hozircha yuk yo\'q</div>';
+  }
+};
 function viewAdmin() {
-  const s = S.settings;
-  const inp = (k, l, t = 'text') => `<div><label>${l}</label><input id="s_${k}" type="${t}" value="${esc(s[k])}"></div>`;
-  $('#main').innerHTML = `
-  <div class="card"><h2>Mijozlar bazasi</h2><div class="sub">Ustunlar: ID, ism (familiya), telefon. Qayta yuklasangiz eskilari yangilanadi, yangilari qo'shiladi.</div>
-    <label>Excel yoki CSV fayl</label><input type="file" id="f_customers" accept=".xlsx,.csv,.txt">
-    <label>yoki jadvalni nusxalab shu yerga qo'ying (sarlavhasi bilan)</label><textarea id="t_customers"></textarea>
-    <button class="btn" data-do="import" data-kind="customers">Mijozlar bazasini yuklash</button><pre id="r_customers"></pre></div>
-  <div class="card"><h2>Yuklar</h2><div class="sub">Ustunlar: ID, trek, kg (ixtiyoriy: sana). Har kuni yangi faylni yuklang: eski yuklar ikki marta sanalmaydi, trek raqami bo'yicha o'zi ajratadi.</div>
-    <label>Excel yoki CSV fayl</label><input type="file" id="f_parcels" accept=".xlsx,.csv,.txt">
-    <label>yoki jadvalni nusxalab shu yerga qo'ying (sarlavhasi bilan)</label><textarea id="t_parcels"></textarea>
-    <button class="btn" data-do="import" data-kind="parcels">Yuklarni yuklash</button><pre id="r_parcels"></pre>
-    <label>Xato kiritilgan yukni o'chirish</label><input id="track" placeholder="Trek raqami"><button class="btn" data-do="delete">O'chirish</button></div>
-  <div class="card"><h2>Mavsum va sovrinlar</h2>${inp('title','Konkurs nomi')}
-    <div class="two">${inp('start','Boshlanishi','date')}${inp('end','Tugashi','date')}</div>
-    ${[1,2,3].map(i => inp('count'+i, 'Yuk soni — ' + i + "-o'rin sovrini")).join('')}
-    ${[1,2,3].map(i => inp('kg'+i, 'Kilogramm — ' + i + "-o'rin sovrini")).join('')}
-    <label>Qoidalar</label><textarea id="s_rules">${esc(s.rules)}</textarea>
-    <button class="btn" data-do="save">Saqlash</button>
-    <button class="btn gold" data-do="announce">${icon('send')}Sovrinlarni hammaga e'lon qilish</button></div>
-  <div class="card"><h2>G'oliblar (to'liq ma'lumot)</h2><button class="btn" data-do="winners">Ko'rsatish</button><pre id="r_win"></pre></div>`;
+  if (!adm) {
+    $('#main').innerHTML = '<div class="menu">' + Object.keys(ADM).map(k => `<button class="tile" data-adm="${k}">${icon(ADM[k][0])}${ADM[k][1]}<small>${ADM[k][2]}</small></button>`).join('') + '</div>';
+    return;
+  }
+  $('#main').innerHTML = `<button class="back" data-adm="">${icon('back')}Orqaga</button><h2 style="margin:10px 0 0;font-size:19px">${icon(ADM[adm][0])}${ADM[adm][1]}</h2>` + SEC[adm]();
+  if (HOOK[adm]) HOOK[adm]().catch(e => { const b = $('#adm_body'); if (b) b.innerHTML = '<div class="card empty">' + esc(e.message) + '</div>'; });
 }
 
 const notify = m => tg && tg.showAlert && tg.isVersionAtLeast('6.2') ? tg.showAlert(m) : alert(m);
 const ask = m => new Promise(ok => tg && tg.showConfirm && tg.isVersionAtLeast('6.2') ? tg.showConfirm(m, ok) : ok(confirm(m)));
 
+/* ---------- Faylni telefonning o'zida o'qish (katta Excel ham bo'ladi) ---------- */
+const CHUNK = 4000;
+const unxml = s => s.replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+const tText = s => [...s.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(m => unxml(m[1])).join('');
+
+function csvRows(text) {
+  text = text.replace(/^﻿/, '').trim();
+  const first = text.split(/\r\n|\n|\r/)[0] || '';
+  const dl = ['\t', ';', ','].find(x => first.includes(x)) || '\t';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === dl) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  row.push(cell); rows.push(row);
+  return rows;
+}
+async function* textBatches(text) { const rows = csvRows(text); for (let i = 0; i < rows.length; i += CHUNK) yield rows.slice(i, i + CHUNK); }
+
+async function zipEntries(file) {
+  const tailLen = Math.min(file.size, 65557);
+  const tail = new DataView(await file.slice(file.size - tailLen).arrayBuffer());
+  let e = tailLen - 22; while (e >= 0 && tail.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('Bu xlsx fayl emas');
+  const n = tail.getUint16(e + 10, true), size = tail.getUint32(e + 12, true), off = tail.getUint32(e + 16, true);
+  const cd = new DataView(await file.slice(off, off + size).arrayBuffer());
+  const out = {}; let p = 0;
+  for (let i = 0; i < n; i++) {
+    const nl = cd.getUint16(p + 28, true), xl = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true);
+    const name = new TextDecoder().decode(new Uint8Array(cd.buffer, p + 46, nl));
+    out[name] = { method: cd.getUint16(p + 10, true), csize: cd.getUint32(p + 20, true), usize: cd.getUint32(p + 24, true), lo: cd.getUint32(p + 42, true) };
+    p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+async function entryStream(file, ent) {
+  const h = new DataView(await file.slice(ent.lo, ent.lo + 30).arrayBuffer());
+  const start = ent.lo + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+  const blob = file.slice(start, start + ent.csize);
+  return ent.method === 0 ? blob.stream() : blob.stream().pipeThrough(new DecompressionStream('deflate-raw'));
+}
+async function* xlsxBatches(file, prog) {
+  if (typeof DecompressionStream === 'undefined') throw new Error("Bu telefon xlsx faylni o'qiy olmaydi. Faylni CSV qilib saqlab yuklang.");
+  const ents = await zipEntries(file);
+  const names = Object.keys(ents).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
+  if (!names.length) throw new Error("Excel varag'i topilmadi");
+  const sheet = ents[names[0]];
+  let shared = [];
+  if (ents['xl/sharedStrings.xml']) {
+    const x = await new Response(await entryStream(file, ents['xl/sharedStrings.xml'])).text();
+    shared = [...x.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map(m => tText(m[1]));
+  }
+  const reader = (await entryStream(file, sheet)).getReader(), dec = new TextDecoder();
+  const rowRe = /<row\b[^>]*?(?:\/>|>([\s\S]*?)<\/row>)/g, cellRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  let buf = '', got = 0, batch = [];
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (value) { got += value.length; buf += dec.decode(value, {stream: true}); } else buf += dec.decode();
+    const last = buf.lastIndexOf('</row>');
+    const part = done ? buf : (last >= 0 ? buf.slice(0, last + 6) : '');
+    buf = done ? '' : buf.slice(part.length);
+    for (const rm of part.matchAll(rowRe)) {
+      if (!rm[1]) continue;
+      const line = []; let i = 0;
+      for (const cm of rm[1].matchAll(cellRe)) {
+        const attrs = cm[1], body = cm[2] || '';
+        const ref = attrs.match(/\br="([A-Z]+)\d+"/);
+        if (ref) { i = 0; for (const ch of ref[1]) i = i * 26 + ch.charCodeAt(0) - 64; i--; }
+        const t = (attrs.match(/\bt="(\w+)"/) || [])[1], vm = body.match(/<v>([\s\S]*?)<\/v>/);
+        line[i++] = t === 's' ? (shared[+(vm && vm[1])] ?? '') : t === 'inlineStr' ? tText(body) : (vm ? unxml(vm[1]) : '');
+      }
+      batch.push(Array.from(line, x => x ?? ''));
+      if (batch.length >= CHUNK) { prog.frac = Math.min(.99, got / (sheet.usize || got * 5)); yield batch; batch = []; }
+    }
+    if (done) break;
+  }
+  if (batch.length) yield batch;
+}
+async function* fileBatches(file, prog) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (ext === 'xlsx') yield* xlsxBatches(file, prog);
+  else if (ext === 'csv' || ext === 'txt') {
+    const buf = await file.arrayBuffer(); let text;
+    try { text = new TextDecoder('utf-8', {fatal: true}).decode(buf); } catch (_) { text = new TextDecoder('windows-1251').decode(buf); }
+    yield* textBatches(text);
+  } else throw new Error('Faqat .xlsx yoki .csv fayl');
+}
+
 const actions = {
   async import(b) {
     const kind = b.dataset.kind, f = $('#f_' + kind).files[0], t = $('#t_' + kind).value.trim();
-    if (!f && !t) throw new Error('Fayl tanlang yoki jadval qo\'ying');
-    const r = await api('import', f ? {file:f, kind} : {text:t, kind});
-    const msg = (r.mode === 'customers' ? 'Mijozlar bazasi\n' : 'Yuklar\n') + `Yangi: ${r.new}\nYangilandi: ${r.updated}` + (r.no_phone ? `\nTelefonsiz (ro'yxatdan o'ta olmaydi): ${r.no_phone}` : '') + (r.outside ? `\nMavsum sanasidan tashqarida: ${r.outside}` : '') + (r.bad_count ? `\nO'tkazib yuborildi: ${r.bad_count}\n${r.bad.join('\n')}` : '');
-    S = await api('state'); render(); $('#r_' + kind).textContent = msg;
+    if (!f && !t) throw new Error("Fayl tanlang yoki jadval qo'ying");
+    const pr = $('#p_' + kind), bar = pr.firstElementChild, out = $('#r_' + kind), prog = { frac: 0 };
+    pr.hidden = false; bar.style.width = '3%'; out.hidden = false; out.textContent = "O'qilmoqda…";
+    const tot = { new: 0, updated: 0, outside: 0, no_phone: 0, bad_count: 0, bad: [] };
+    let header = null, seen = 0, mode = '', done = 0;
+    for await (let batch of (f ? fileBatches(f, prog) : textBatches(t))) {
+      let rows, off;
+      if (!header) {
+        let skip = 0; while (skip < batch.length && !batch[skip].some(x => String(x).trim())) skip++;
+        batch = batch.slice(skip); seen += skip;
+        if (!batch.length) continue;
+        header = batch[0]; rows = batch; off = seen; seen += batch.length;
+      } else { rows = [header, ...batch]; off = seen - 1; seen += batch.length; }
+      const r = await apiRetry('import_rows', { kind, rows: JSON.stringify(rows), offset: off });
+      done += batch.length; mode = r.mode;
+      for (const k of ['new', 'updated', 'outside', 'no_phone', 'bad_count']) tot[k] += r[k] || 0;
+      if (tot.bad.length < 8) tot.bad.push(...r.bad.slice(0, 8 - tot.bad.length));
+      bar.style.width = Math.max(4, Math.round(prog.frac * 100)) + '%';
+      out.textContent = 'Yuborildi: ' + num(done) + ' ta qator…';
+    }
+    if (!header) throw new Error("Fayl bo'sh");
+    bar.style.width = '100%';
+    out.textContent = (mode === 'customers' ? 'Mijozlar bazasi yuklandi' : 'Yuklar yuklandi') + `\nYangi: ${num(tot.new)}\nYangilandi: ${num(tot.updated)}` +
+      (tot.no_phone ? `\nTelefonsiz (ro'yxatdan o'ta olmaydi): ${num(tot.no_phone)}` : '') + (tot.outside ? `\nMavsum sanasidan tashqarida: ${num(tot.outside)}` : '') +
+      (tot.bad_count ? `\nO'tkazib yuborildi: ${num(tot.bad_count)}\n${tot.bad.join('\n')}` : '');
   },
   async delete() {
     const track = $('#track').value.trim(); if (!track || !await ask(track + " o'chirilsinmi?")) return;
-    const r = await api('delete', {track}); notify(r.deleted ? "O'chirildi" : 'Bunday trek topilmadi'); await load();
+    const r = await api('delete', {track}); notify(r.deleted ? "O'chirildi" : 'Bunday trek topilmadi');
   },
   async save() {
-    const data = {}; for (const k in S.settings) data[k] = $('#s_' + k).value;
-    await api('save', data); await load(); notify('Saqlandi');
+    const data = {}; document.querySelectorAll('.fld').forEach(el => data[el.dataset.k] = el.value);
+    await api('save', data); S = await api('state'); notify('Saqlandi');
+  },
+  async find() {
+    const q = $('#q').value.trim(); if (q.length < 3) throw new Error('Kamida 3 ta belgi yozing');
+    const list = await api('find', {q});
+    $('#adm_body').innerHTML = list.length ? `<div class="card">${list.map(c => `<div class="row"><div><b>${esc(c.name || 'Ismsiz')}</b><small>${esc(c.code)}${c.pickup ? ' · ' + esc(c.pickup) : ''}</small><small>${c.phone ? '+998' + esc(c.phone) : "telefon yo'q"}</small></div>
+      <span class="badge ${c.registered ? '' : 'no'}">${c.registered ? 'Ulangan' : 'Ulanmagan'}</span>${c.registered ? `<button class="mini" data-do="unlink" data-code="${esc(c.code)}">Uzish</button>` : ''}</div>`).join('')}</div>` : '<div class="card empty">Hech narsa topilmadi</div>';
+  },
+  async unlink(b) {
+    if (!await ask(b.dataset.code + " Telegram akkauntdan uzilsinmi? Mijoz qayta ro'yxatdan o'tishi mumkin.")) return;
+    await api('unlink', {code: b.dataset.code}); await actions.find();
   },
   async announce() {
-    if (!await ask("Saqlangan sovrinlar botdagi hamma foydalanuvchiga yuborilsinmi?")) return;
-    let off = 0, n = 0;
-    while (off !== null) { const r = await api('announce', {offset:off}); n += r.sent; off = r.next; }
-    notify(n + ' kishiga yuborildi');
-  },
-  async winners() {
-    const w = await api('winners');
-    const f = (list, t) => t + '\n' + (list.map((r,i) => `${i+1}. ${r.code} ${r.name} — ${r.cnt} ta, ${num(r.kg)} kg ${r.phone ? '· ' + r.phone : ''}`).join('\n') || '—');
-    $('#r_win').textContent = f(w.count, 'YUK SONI') + '\n\n' + f(w.kg, 'KILOGRAMM');
+    if (!await ask("Sovrinlar botdagi hammaga yuborilsinmi?")) return;
+    const out = $('#r_ann'); out.hidden = false; let off = 0, n = 0;
+    while (off !== null) { const r = await apiRetry('announce', {offset: off}); n += r.sent; off = r.next; out.textContent = 'Yuborildi: ' + n; }
+    out.textContent = n + ' kishiga yuborildi';
   }
 };
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.tab) { tab = b.dataset.tab; render(); scrollTo(0,0); }
-  else if (b.dataset.by) { by = b.dataset.by; render(); }
-  else if (b.dataset.do) { b.disabled = true; try { await actions[b.dataset.do](b); } catch(err) { notify(err.message); } b.disabled = false; }
+  if (b.dataset.tab) { tab = b.dataset.tab; if (tab === 'admin') adm = null; render(); scrollTo(0, 0); if (tab !== 'admin') load(); }
+  else if (b.dataset.adm !== undefined) { adm = b.dataset.adm || null; render(); scrollTo(0, 0); }
+  else if (b.dataset.do) { b.disabled = true; try { await actions[b.dataset.do](b); } catch (err) { notify(err.message); } b.disabled = false; }
 });
 const shown = new Promise(ok => setTimeout(ok, 1700));
 Promise.all([load(), shown]).then(() => $('#splash').classList.add('hide'));
