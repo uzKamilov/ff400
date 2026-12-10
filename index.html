@@ -82,11 +82,29 @@ pre{white-space:pre-wrap;font:13px/1.5 inherit;font-family:inherit;margin-top:10
 .badge.no{background:#a826821c;color:var(--brand)}
 .mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:600 13px inherit;font-family:inherit;color:var(--brand);flex:none}
 .msg{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:12px;margin-top:12px;font-size:14px;white-space:pre-line}
+.medal .shine{animation:sweep 3.2s ease-in-out infinite;transform-box:view-box}
+.m2 .shine{animation-delay:.5s}.m3 .shine{animation-delay:1s}
+.medal{animation:glow 2.8s ease-in-out infinite}.m2{animation-delay:.4s}.m3{animation-delay:.8s}
+@keyframes sweep{0%,55%{transform:translateX(-30px)}100%{transform:translateX(62px)}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 3px 5px #2b142433)}50%{filter:drop-shadow(0 0 9px #e5a91cbb) drop-shadow(0 3px 5px #2b142433)}}
+.brand{background:linear-gradient(100deg,var(--brand) 40%,#d86bb7 50%,var(--brand) 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text}
+.brand span{background:linear-gradient(100deg,#a82682 35%,#f0a6dc 50%,#a82682 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:foil 3.4s linear infinite,pulse 2.4s ease-in-out infinite}
+#splash .ff{background:linear-gradient(100deg,#a82682 35%,#f6c0e8 50%,#a82682 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:in .7s .25s both,foil 2.2s linear infinite}
+@keyframes foil{to{background-position:-250% 0}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.72}}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:3px}
+.tag.old{background:#afcb1f3a;color:#556600}.tag.next{background:#a826821c;color:var(--brand)}
+.tag svg{width:11px;height:11px;vertical-align:-1px;margin-right:3px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.row.oldrow{opacity:.78}
+.out{margin-top:16px;width:100%;border:1px solid var(--line);background:#fff;color:var(--brand);border-radius:14px;padding:13px;font:700 14px inherit;font-family:inherit}
+.pv{max-width:100%;max-height:160px;border-radius:12px;margin-top:8px;display:block}
+select.fld,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;margin-top:6px}
+@media (prefers-reduced-motion:reduce){.medal,.medal .shine,.brand span,#splash .ff{animation:none!important}}
 </style>
 </head>
 <body>
 <div id="splash"><img src="logo.png" alt="Tez-Tez" onerror="this.outerHTML='<div class=word>TEZ-TEZ</div>'"><div class="ff">FF-400</div><div class="bar"></div></div>
-<header><div class="brand"><img src="logo.png" alt="Tez-Tez">FF-400</div><h1 id="title">Reyting</h1><div class="sub" id="season"></div></header>
+<header><div class="brand"><img src="logo.png" alt="Tez-Tez"><span>FF-400</span></div><h1 id="title">Reyting</h1><div class="sub" id="season"></div></header>
 <main id="main"><div class="empty">Yuklanmoqda…</div></main>
 <nav id="nav"></nav>
 <script>
@@ -113,11 +131,21 @@ const PATHS = {
 };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`;
 const METAL = [['#ffe9a3','#e5a91c','#a8740a'],['#f4f7fb','#aeb9ca','#6f7b90'],['#f6cba4','#c9793f','#8d4c1f']];
-const medal = n => { const [a,b,c] = METAL[n-1]; return `<svg class="medal" viewBox="0 0 40 46" aria-label="${n}-o'rin">
+const medal = n => { const [a,b,c] = METAL[n-1]; return `<svg class="medal m${n}" viewBox="0 0 40 46" aria-label="${n}-o'rin">
   <defs><linearGradient id="m${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>
   <path d="M8 0h10l6 16H14z" fill="#a82682"/><path d="M32 0H22l-6 16h10z" fill="#afcb1f"/>
   <circle cx="20" cy="28" r="17" fill="url(#m${n})"/><circle cx="20" cy="28" r="12.500" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.200"/>
+  <clipPath id="cp${n}"><circle cx="20" cy="28" r="17"/></clipPath><g clip-path="url(#cp${n})"><g class="shine"><rect x="-6" y="8" width="9" height="42" fill="#fff" opacity=".6" transform="skewX(-20)"/></g></g>
   <text x="20" y="33.500" text-anchor="middle" font-size="16" font-weight="800" fill="#2b1424">${n}</text></svg>`; };
+async function shrink(file) {
+  try {
+    const bm = await createImageBitmap(file), k = Math.min(1, 1280 / Math.max(bm.width, bm.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+    c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+    return await new Promise(ok => c.toBlob(b => ok(b || file), 'image/jpeg', .86));
+  } catch (_) { return file; }
+}
+const hap = (t = 'light') => { try { const h = tg && tg.HapticFeedback; if (h) { if (t === 'ok' || t === 'err') h.notificationOccurred(t === 'ok' ? 'success' : 'error'); else h.impactOccurred(t); } else if (navigator.vibrate) navigator.vibrate(t === 'err' ? [30, 40, 30] : 12); } catch (e) {} };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function api(action, data = {}) {
@@ -166,7 +194,7 @@ function viewMe() {
     `<div class="card hero"><div><div class="sub">${esc(S.customer.code)}${S.customer.name ? ' · ' + esc(S.customer.name) : ''}</div><div class="place">${m ? '#' + m.place : '—'}</div><div class="sub">${num(b.total)} ta mijoz orasida</div></div>
      <div><div class="val">${m ? kgs(m) : '0 kg'}</div><div class="sub" style="text-align:right">${m ? m.cnt + ' ta yuk' : ''}</div></div></div>
      <div class="hint">${hint}</div>
-     <div class="card"><h2>Mening yuklarim</h2>${S.parcels.length ? S.parcels.map(p => `<div class="row"><div>${esc(p.track)}<small>${d(p.day)}</small></div><b>${num(p.kg)} kg</b></div>`).join('') : '<div class="empty">Hozircha yuk yo\'q</div>'}</div>`;
+     <div class="card"><h2>Mening yuklarim</h2>${S.parcels.length ? S.parcels.map(p => `<div class="row ${p.st === 'in' ? '' : 'oldrow'}"><div>${esc(p.track)}<small>${p.at ? esc(p.at) : d(p.day)}</small>${p.st === 'old' ? `<span class="tag old"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7"/></svg>Oldingi mavsum</span>` : p.st === 'next' ? '<span class="tag next">Keyingi mavsum</span>' : ''}</div><b>${num(p.kg)} kg</b></div>`).join('') : '<div class="empty">Hozircha yuk yo\'q</div>'}</div>`;
 }
 
 function viewTop() {
@@ -194,7 +222,7 @@ const ADM = {
   reveal:    ['eye',      'Natijalar',         "4-100 o'rin kilosini yashirish"],
   season:    ['calendar', 'Mavsum',            "Nomi, sanalar, filial"],
   winners:   ['cup',      "G'oliblar",         "Top 3 va telefonlari"],
-  announce:  ['send',     "E'lon",             "Hammaga xabar yuborish"]
+  announce:  ['send',     "Xabar yuborish",    "Rasm, matn, tugma, sovrin e'loni"]
 };
 const fld = (k, l, t = 'text', ph = '') => `<div><label>${l}</label><input class="fld" data-k="${k}" type="${t}" value="${esc(S.settings[k] ?? '')}" placeholder="${esc(ph)}"></div>`;
 const importCard = (kind, cols, note) => `<div class="card"><div class="sub"><b>Ustunlar:</b> ${cols}</div><div class="sub" style="margin-top:6px">${note}</div>
@@ -206,7 +234,7 @@ const importCard = (kind, cols, note) => `<div class="card"><div class="sub"><b>
 const SEC = {
   stats: () => `<div id="adm_body" class="empty">Yuklanmoqda…</div>`,
   customers: () => importCard('customers', 'ID, ism (familiya), telefon, filial (pickupPoint)', "Katta fayl (100 mingdan ortiq qator) ham bo'ladi, bir necha daqiqa oladi. Qayta yuklasangiz eskilari yangilanadi, yangilari qo'shiladi."),
-  parcels: () => importCard('parcels', 'ID, trek, kg (ixtiyoriy: sana)', "Har kuni yangi faylni yuklang: avvalgi yuklar ikki marta sanalmaydi, trek raqami bo'yicha o'zi ajratadi.") +
+  parcels: () => importCard('parcels', 'ID, trek, kg, sana va vaqt (sana ixtiyoriy)', "Har kuni yangi faylni yuklang: avvalgi yuklar ikki marta sanalmaydi. Reytingga faqat «Mavsum» bo'limida belgilangan sanalar oralig'idagi yuklar kiradi, qolganlari mijozda «Oldingi mavsum» belgisi bilan ko'rinib turadi.") +
     `<div class="card"><h2>Xato yukni o'chirish</h2><input id="track" placeholder="Trek raqami"><button class="btn" data-do="delete">O'chirish</button></div>`,
   find: () => `<div class="card"><label>ID, ism yoki telefon (kamida 3 belgi)</label><input id="q" placeholder="Masalan: FAR1234"><button class="btn" data-do="find">Qidirish</button></div><div id="adm_body"></div>`,
   prizes: () => `<div class="card"><div class="sub">Eng ko'p kilogramm yuk olgan 3 mijozga:</div>${[1,2,3].map(i => fld('kg'+i, i + "-o'rin sovrini")).join('')}
@@ -218,10 +246,18 @@ const SEC = {
     <div class="sub" style="margin-top:6px">1, 2, 3-o'rinlarning kilosi har doim hammaga ko'rinadi. Yashirilganda 4-100 o'rindagilarning kilosi boshqalarga «Yashirin» deb chiqadi (o'z natijasini har kim to'liq ko'radi). Konkurs tugagach ochib yuboring.</div>
     <button class="btn ${o ? '' : 'gold'}" data-do="reveal" data-v="${o ? '0' : '1'}">${o ? 'Qayta yashirish' : "Hammaga ochish"}</button></div>`; },
   winners: () => `<div id="adm_body" class="empty">Yuklanmoqda…</div>`,
-  announce: () => { const s = S.settings; const ok = [1,2,3].every(i => s['kg'+i]);
-    return `<div class="card"><h2>Xabar ko'rinishi</h2><div class="msg" style="margin-top:6px">${esc(s.title)}\n${d(s.start)} – ${d(s.end)}\n\nEng ko'p kilogramm yuk olgan mijozlarga sovrinlar:\n🥇 ${esc(s.kg1 || '—')}\n🥈 ${esc(s.kg2 || '—')}\n🥉 ${esc(s.kg3 || '—')}</div>
+  announce: () => `<div class="card"><h2>Yangi xabar</h2>
+    <label>Kimlarga</label><select id="b_aud"><option value="all">Botga kirgan hammaga</option><option value="reg">Faqat ro'yxatdan o'tganlarga</option></select>
+    <label>Rasm (ixtiyoriy)</label><input type="file" id="b_img" accept="image/*"><img class="pv" id="b_pv" hidden>
+    <label>Matn</label><textarea id="b_txt" placeholder="Xabar matni"></textarea>
+    <label>Tugma nomi (ixtiyoriy)</label><input id="b_bt" placeholder="Masalan: Batafsil">
+    <label>Tugma havolasi</label><input id="b_bu" placeholder="https://t.me/...">
+    <button class="btn" data-do="bcast" data-test="1">Avval o'zimga yuborish</button>
+    <button class="btn gold" data-do="bcast">${icon('send')}Hammaga yuborish</button>
+    <div class="prog" id="p_b" hidden><i></i></div><div class="msg" id="r_b" hidden></div></div>` + ((() => { const s = S.settings; const ok = [1,2,3].every(i => s['kg'+i]);
+    return `<div class="card"><h2>Sovrin e'loni</h2><div class="msg" style="margin-top:6px">${esc(s.title)}\n${d(s.start)} – ${d(s.end)}\n\nEng ko'p kilogramm yuk olgan mijozlarga sovrinlar:\n🥇 ${esc(s.kg1 || '—')}\n🥈 ${esc(s.kg2 || '—')}\n🥉 ${esc(s.kg3 || '—')}</div>
       ${ok ? '' : '<div class="sub" style="margin-top:8px">Avval «Sovrinlar» bo\'limida 3 ta sovrinni yozib saqlang.</div>'}
-      <button class="btn gold" data-do="announce" ${ok ? '' : 'disabled'}>${icon('send')}Botdagi hammaga yuborish</button><div class="msg" id="r_ann" hidden></div></div>`; }
+      <button class="btn gold" data-do="announce" ${ok ? '' : 'disabled'}>${icon('send')}Sovrin e'lonini yuborish</button><div class="msg" id="r_ann" hidden></div></div>`; })())
 };
 const HOOK = {
   async stats() {
@@ -235,7 +271,7 @@ const HOOK = {
 };
 function viewAdmin() {
   if (!adm) {
-    $('#main').innerHTML = '<div class="menu">' + Object.keys(ADM).map(k => `<button class="tile" data-adm="${k}">${icon(ADM[k][0])}${ADM[k][1]}<small>${ADM[k][2]}</small></button>`).join('') + '</div>';
+    $('#main').innerHTML = '<div class="menu">' + Object.keys(ADM).map(k => `<button class="tile" data-adm="${k}">${icon(ADM[k][0])}${ADM[k][1]}<small>${ADM[k][2]}</small></button>`).join('') + '</div><button class="out" data-exit="1">Admin paneldan chiqish</button>';
     return;
   }
   $('#main').innerHTML = `<button class="back" data-adm="">${icon('back')}Orqaga</button><h2 style="margin:10px 0 0;font-size:19px">${icon(ADM[adm][0])}${ADM[adm][1]}</h2>` + SEC[adm]();
@@ -389,6 +425,22 @@ const actions = {
     if (!await ask(b.dataset.code + " Telegram akkauntdan uzilsinmi? Mijoz qayta ro'yxatdan o'tishi mumkin.")) return;
     await api('unlink', {code: b.dataset.code}); await actions.find();
   },
+  async bcast(b) {
+    const test = !!b.dataset.test, txt = $('#b_txt').value.trim(), fi = $('#b_img').files[0];
+    if (!txt && !fi) throw new Error('Matn yozing yoki rasm tanlang');
+    if (!test && !await ask('Xabar hammaga yuborilsinmi?')) return;
+    const out = $('#r_b'), pr = $('#p_b'), bar = pr.firstElementChild; out.hidden = false; out.textContent = 'Yuborilmoqda…';
+    const base = { text: txt, btn_text: $('#b_bt').value.trim(), btn_url: $('#b_bu').value.trim(), audience: $('#b_aud').value };
+    let first = { ...base }; if (fi) first.photo = await shrink(fi);
+    if (test) { await api('broadcast', { ...first, test: '1' }); out.textContent = 'Sizga yuborildi, tekshirib ko\'ring'; return; }
+    pr.hidden = false; bar.style.width = '5%';
+    let r = await apiRetry('broadcast', { ...first, offset: 0 }), n = r.sent, pid = r.photo_id || '';
+    while (r.next !== null) {
+      bar.style.width = '50%'; out.textContent = 'Yuborildi: ' + n;
+      r = await apiRetry('broadcast', { ...base, photo_id: pid, offset: r.next }); n += r.sent;
+    }
+    bar.style.width = '100%'; out.textContent = n + ' kishiga yuborildi';
+  },
   async announce() {
     if (!await ask("Sovrinlar botdagi hammaga yuborilsinmi?")) return;
     const out = $('#r_ann'); out.hidden = false; let off = 0, n = 0;
@@ -397,11 +449,14 @@ const actions = {
   }
 };
 document.addEventListener('click', async e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.tab) { tab = b.dataset.tab; if (tab === 'admin') adm = null; render(); scrollTo(0, 0); if (tab !== 'admin') load(); }
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  hap(b.dataset.do ? 'medium' : 'light');
+  if (b.dataset.exit) { tab = 'me'; adm = null; render(); scrollTo(0, 0); load(); }
+  else if (b.dataset.tab) { tab = b.dataset.tab; if (tab === 'admin') adm = null; render(); scrollTo(0, 0); if (tab !== 'admin') load(); }
   else if (b.dataset.adm !== undefined) { adm = b.dataset.adm || null; render(); scrollTo(0, 0); }
-  else if (b.dataset.do) { b.disabled = true; try { await actions[b.dataset.do](b); } catch (err) { notify(err.message); } b.disabled = false; }
+  else if (b.dataset.do) { b.disabled = true; try { await actions[b.dataset.do](b); hap('ok'); } catch (err) { hap('err'); notify(err.message); } b.disabled = false; }
 });
+document.addEventListener('change', e => { if (e.target.id === 'b_img') { const f = e.target.files[0], pv = $('#b_pv'); if (f) { pv.src = URL.createObjectURL(f); pv.hidden = false; } else pv.hidden = true; } });
 const shown = new Promise(ok => setTimeout(ok, 1700));
 Promise.all([load(), shown]).then(() => $('#splash').classList.add('hide'));
 </script>
