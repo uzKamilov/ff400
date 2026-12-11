@@ -41,6 +41,7 @@ h2 .ic{color:var(--brand)}
 .row.me{background:#a8268217;border-radius:12px;border-color:transparent}
 .prize{display:flex;gap:12px;align-items:center;padding:10px 0}
 .prize .medal{margin:0;flex:none}
+.prize small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 h2{font-size:16px;margin-bottom:6px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fffffff5;border-top:1px solid var(--line);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
 nav button{flex:1;border:0;background:none;color:var(--mute);font:600 12px inherit;font-family:inherit;padding:8px 0}
@@ -127,6 +128,7 @@ const PATHS = {
   search:'<circle class="f" cx="11" cy="11" r="6.500"/><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',
   calendar:'<rect class="f" x="4" y="5" width="16" height="15" rx="3"/><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
   eye:'<path class="f" d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  crown:'<path class="f" d="M3.500 8l4.500 4 4-7 4 7 4.500-4-1.500 11h-14z"/><path d="M3.500 8l4.500 4 4-7 4 7 4.500-4-1.500 11h-14zM6.500 21.500h11"/>',
   back:'<path d="M15 5l-7 7 7 7"/>'
 };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`;
@@ -176,10 +178,10 @@ function render() {
   $('#title').textContent = s.title;
   const left = Math.round((new Date(s.end) - new Date(S.today)) / 864e5);
   $('#season').textContent = d(s.start) + ' – ' + d(s.end) + (S.today < s.start ? ' · hali boshlanmagan' : left < 0 ? ' · yakunlandi' : left === 0 ? ' · bugun oxirgi kun' : ' · ' + left + ' kun qoldi');
-  const tabs = [['me','user','Reytingim'],['top','cup','Top 100'],['prize','gift','Sovrinlar']];
+  const tabs = [['me','user','Reytingim'],['top','cup','Top 100'],['hall','crown',"G'oliblar"],['prize','gift','Sovrinlar']];
   if (S.admin) tabs.push(['admin','gear','Admin']);
   $('#nav').innerHTML = tabs.map(t => `<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}"><span>${icon(t[1])}</span>${t[2]}</button>`).join('');
-  ({me:viewMe, top:viewTop, prize:viewPrize, admin:viewAdmin})[tab]();
+  ({me:viewMe, top:viewTop, hall:viewHall, prize:viewPrize, admin:viewAdmin})[tab]();
 }
 
 function viewMe() {
@@ -206,6 +208,19 @@ function viewTop() {
     (rest.length ? `<div class="card">${rest.map(r => `<div class="row ${r.me?'me':''}"><i>${r.place}</i><div>${esc(r.name)}${r.me?' (siz)':''}<small>${esc(r.code)}</small></div><b>${kgs(r)}</b></div>`).join('')}</div>` : '');
 }
 
+let HALL = null;
+async function viewHall() {
+  const draw = () => {
+    const live = S.boards.kg.top.slice(0, 3), over = S.today > S.settings.end;
+    const rows = (arr, pr) => arr.map(w => `<div class="prize">${medal(w.place)}<div><b>${esc(w.name)}${w.me ? ' (siz)' : ''}</b><small>${esc(w.code)}${w.kg == null ? '' : ' · ' + num(w.kg) + ' kg'}</small>${pr(w) ? `<small>Sovrin: <b>${esc(pr(w))}</b></small>` : ''}</div></div>`).join('');
+    let h = '';
+    if (live.length) h += `<div class="card"><h2>${esc(S.settings.title)}<span class="badge ${over ? '' : 'no'}" style="margin-left:8px">${over ? 'Yakunlandi' : 'Davom etmoqda'}</span></h2><div class="sub">${d(S.settings.start)} – ${d(S.settings.end)}</div><div style="margin-top:8px">${rows(live, w => S.settings['kg' + w.place])}</div></div>`;
+    if (HALL) HALL.forEach(sn => { if (sn.start === S.settings.start && sn.end === S.settings.end) return; h += `<div class="card"><h2>${esc(sn.title)}</h2><div class="sub">${d(sn.start)} – ${d(sn.end)}</div><div style="margin-top:8px">${sn.winners.length ? rows(sn.winners, w => w.prize) : '<div class="empty">G\'oliblar yo\'q</div>'}</div></div>`; });
+    $('#main').innerHTML = h || '<div class="card empty">G\'oliblar hali aniqlanmagan</div>';
+  };
+  draw();
+  try { HALL = await api('hall'); if (tab === 'hall') draw(); } catch (e) {}
+}
 function viewPrize() {
   const s = S.settings;
   $('#main').innerHTML = `<div class="card"><h2>${icon('scale')}Eng ko'p kilogramm yuk olganlar</h2>${[1,2,3].map(i => `<div class="prize">${medal(i)}<div>${s['kg'+i] ? '<b>' + esc(s['kg'+i]) + '</b>' : '<span class="sub">Tez orada e\'lon qilinadi</span>'}</div></div>`).join('')}</div>` +
@@ -221,7 +236,7 @@ const ADM = {
   prizes:    ['gift',     'Sovrinlar',         "3 ta sovrin va qoidalar"],
   reveal:    ['eye',      'Natijalar',         "4-100 o'rin kilosini yashirish"],
   season:    ['calendar', 'Mavsum',            "Nomi, sanalar, filial"],
-  winners:   ['cup',      "G'oliblar",         "Top 3 va telefonlari"],
+  winners:   ['cup',      "G'oliblar telefoni", "Top 3 va telefonlari"],
   announce:  ['send',     "Xabar yuborish",    "Rasm, matn, tugma, sovrin e'loni"]
 };
 const fld = (k, l, t = 'text', ph = '') => `<div><label>${l}</label><input class="fld" data-k="${k}" type="${t}" value="${esc(S.settings[k] ?? '')}" placeholder="${esc(ph)}"></div>`;
@@ -241,7 +256,9 @@ const SEC = {
     <label>Qoidalar</label><textarea class="fld" data-k="rules">${esc(S.settings.rules)}</textarea><button class="btn" data-do="save">Saqlash</button></div>`,
   season: () => `<div class="card">${fld('title','Konkurs nomi')}<div class="two">${fld('start','Boshlanishi','date')}${fld('end','Tugashi','date')}</div>
     ${fld('prefix','Filial prefiksi (ixtiyoriy)','text','Masalan: FF-')}<div class="sub" style="margin-top:6px">Bo'sh qolsa hamma mijoz ro'yxatdan o'ta oladi. «FF-» yozilsa, faqat filiali FF- bilan boshlanadigan mijozlar o'ta oladi.</div>
-    <button class="btn" data-do="save">Saqlash</button></div>`,
+    <button class="btn" data-do="save">Saqlash</button></div>
+    <div class="card"><h2>Mavsumni yakunlash</h2><div class="sub" style="margin-top:6px">Tugagan mavsumning Top 3 g'oliblari va sovrinlari «G'oliblar» bo'limida hamma uchun saqlanib qoladi. Yangi mavsumga o'tishdan oldin shuni bosing, keyin yuqorida yangi sanalar va sovrinlarni yozing.</div>
+    <button class="btn gold" data-do="closeseason">G'oliblarni arxivga saqlash</button></div>`,
   reveal: () => { const o = String(S.settings.reveal) === '1'; return `<div class="card"><h2>${o ? 'Hozir: hammasi ochiq' : 'Hozir: 4-100 o\'rin yashirin'}</h2>
     <div class="sub" style="margin-top:6px">1, 2, 3-o'rinlarning kilosi har doim hammaga ko'rinadi. Yashirilganda 4-100 o'rindagilarning kilosi boshqalarga «Yashirin» deb chiqadi (o'z natijasini har kim to'liq ko'radi). Konkurs tugagach ochib yuboring.</div>
     <button class="btn ${o ? '' : 'gold'}" data-do="reveal" data-v="${o ? '0' : '1'}">${o ? 'Qayta yashirish' : "Hammaga ochish"}</button></div>`; },
@@ -406,6 +423,10 @@ const actions = {
   async reveal(b) {
     if (b.dataset.v === '1' && !await ask("4-100 o'rin natijalari hammaga ochilsinmi?")) return;
     await api('save', {reveal: b.dataset.v}); S = await api('state'); render(); notify(b.dataset.v === '1' ? 'Hammaga ochildi' : 'Yashirildi');
+  },
+  async closeseason() {
+    if (!await ask("Joriy mavsum g'oliblari arxivga saqlansinmi?")) return;
+    const r = await api('close_season'); HALL = null; notify(r.title + ': ' + r.count + " ta g'olib saqlandi");
   },
   async delete() {
     const track = $('#track').value.trim(); if (!track || !await ask(track + " o'chirilsinmi?")) return;
