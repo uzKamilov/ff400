@@ -451,7 +451,7 @@ const actions = {
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   hap(b.dataset.do ? 'medium' : 'light');
-  if (b.dataset.exit) { tab = 'me'; adm = null; render(); scrollTo(0, 0); load(); }
+  if (b.dataset.exit) { b.disabled = true; try { await api('admin_exit'); } catch (err) { b.disabled = false; return notify(err.message); } tab = 'me'; adm = null; await load(); scrollTo(0, 0); }
   else if (b.dataset.tab) { tab = b.dataset.tab; if (tab === 'admin') adm = null; render(); scrollTo(0, 0); if (tab !== 'admin') load(); }
   else if (b.dataset.adm !== undefined) { adm = b.dataset.adm || null; render(); scrollTo(0, 0); }
   else if (b.dataset.do) { b.disabled = true; try { await actions[b.dataset.do](b); hap('ok'); } catch (err) { hap('err'); notify(err.message); } b.disabled = false; }
