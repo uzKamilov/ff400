@@ -101,6 +101,23 @@ pre{white-space:pre-wrap;font:13px/1.5 inherit;font-family:inherit;margin-top:10
 .pv{max-width:100%;max-height:160px;border-radius:12px;margin-top:8px;display:block}
 select.fld,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;margin-top:6px}
 @media (prefers-reduced-motion:reduce){.medal,.medal .shine,.brand span,#splash .ff{animation:none!important}}
+
+.prof{display:flex;gap:14px;align-items:center}
+.ava{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--brand),#d86bb7);color:#fff;font:800 22px inherit;font-family:inherit;display:grid;place-items:center;flex:none}
+.prof b{font-size:17px;display:block}.prof small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#a8268214;border-radius:14px;padding:4px;margin-top:12px}
+.seg2 button{border:0;background:none;border-radius:11px;padding:10px;font:700 14px inherit;font-family:inherit;color:var(--mute)}
+.seg2 button.on{background:#fff;color:var(--brand);box-shadow:0 1px 6px #a8268222}
+.coinbox{text-align:center;padding:22px 16px}
+.coinbox .cn{font-size:44px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.coinbox .coin{width:74px;height:74px;animation:glow 2.8s ease-in-out infinite}
+.bar{height:10px;background:#a8268220;border-radius:10px;overflow:hidden;margin:14px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--lime),#c9e03a);border-radius:10px;transition:width .4s}
+.step{display:flex;gap:12px;padding:9px 0;align-items:flex-start;font-size:14px}
+.step i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font:700 13px inherit;font-family:inherit;display:grid;place-items:center;font-style:normal}
+.sheet{position:fixed;inset:0;background:#2b142466;display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet .box{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 6px}
 </style>
 </head>
 <body>
@@ -129,6 +146,7 @@ const PATHS = {
   calendar:'<rect class="f" x="4" y="5" width="16" height="15" rx="3"/><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
   eye:'<path class="f" d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
   crown:'<path class="f" d="M3.500 8l4.500 4 4-7 4 7 4.500-4-1.500 11h-14z"/><path d="M3.500 8l4.500 4 4-7 4 7 4.500-4-1.500 11h-14zM6.500 21.500h11"/>',
+  coin:'<circle class="f" cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="5.500"/><path d="M12 9.500v5"/>',
   back:'<path d="M15 5l-7 7 7 7"/>'
 };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`;
@@ -178,25 +196,55 @@ function render() {
   $('#title').textContent = s.title;
   const left = Math.round((new Date(s.end) - new Date(S.today)) / 864e5);
   $('#season').textContent = d(s.start) + ' – ' + d(s.end) + (S.today < s.start ? ' · hali boshlanmagan' : left < 0 ? ' · yakunlandi' : left === 0 ? ' · bugun oxirgi kun' : ' · ' + left + ' kun qoldi');
-  const tabs = [['me','user','Reytingim'],['top','cup','Top 100'],['hall','crown',"G'oliblar"],['prize','gift','Sovrinlar']];
+  const tabs = [['me','user','Profil'],['top','cup','Top 100'],['hall','crown',"G'oliblar"],['prize','gift','Sovrinlar']];
   if (S.admin) tabs.push(['admin','gear','Admin']);
   $('#nav').innerHTML = tabs.map(t => `<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}"><span>${icon(t[1])}</span>${t[2]}</button>`).join('');
   ({me:viewMe, top:viewTop, hall:viewHall, prize:viewPrize, admin:viewAdmin})[tab]();
 }
 
-function viewMe() {
+function meKonkurs() {
   const b = S.boards.kg, m = b.me;
-  if (!S.customer) { $('#main').innerHTML = `<div class="card empty">Siz hali ro'yxatdan o'tmagansiz.<br><br>Botga <b>/start</b> bosing, telefon raqamingiz<br>va Tez-Tez ID raqamingizni yozing.</div>`; return; }
+  if (!S.customer) return `<div class="card empty">Siz hali ro'yxatdan o'tmagansiz.<br><br>Botga <b>/start</b> bosing, telefon raqamingiz<br>va Tez-Tez ID raqamingizni yozing.</div>`;
   let hint = "Mavsumda hali yukingiz yo'q. Birinchi yuk bilan reytingga kirasiz.";
   if (m) {
     if (m.place <= 3) hint = `Siz sovrinli ${m.place}-o'rindasiz${S.settings['kg'+m.place] ? ': <b>' + esc(S.settings['kg'+m.place]) + '</b>' : ''}. O'rningizni saqlab qoling!`;
     else hint = `Top 3 ga kirish uchun yana <b>${num(Math.max(b.third - m.kg, 0) + 0.01)} kg</b> kerak.`;
   }
-  $('#main').innerHTML =
-    `<div class="card hero"><div><div class="sub">${esc(S.customer.code)}${S.customer.name ? ' · ' + esc(S.customer.name) : ''}</div><div class="place">${m ? '#' + m.place : '—'}</div><div class="sub">${num(b.total)} ta mijoz orasida</div></div>
+  return `<div class="card hero"><div><div class="sub">${esc(S.customer.code)}${S.customer.name ? ' · ' + esc(S.customer.name) : ''}</div><div class="place">${m ? '#' + m.place : '—'}</div><div class="sub">${num(b.total)} ta mijoz orasida</div></div>
      <div><div class="val">${m ? kgs(m) : '0 kg'}</div><div class="sub" style="text-align:right">${m ? m.cnt + ' ta yuk' : ''}</div></div></div>
      <div class="hint">${hint}</div>
      <div class="card"><h2>Mening yuklarim</h2>${S.parcels.length ? S.parcels.map(p => `<div class="row ${p.st === 'in' ? '' : 'oldrow'}"><div>${esc(p.track)}<small>${p.at ? esc(p.at) : d(p.day)}</small>${p.st === 'old' ? `<span class="tag old"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7"/></svg>Oldingi mavsum</span>` : p.st === 'next' ? '<span class="tag next">Keyingi mavsum</span>' : ''}</div><b>${num(p.kg)} kg</b></div>`).join('') : '<div class="empty">Hozircha yuk yo\'q</div>'}</div>`;
+}
+
+
+let psub = 'k', PROF = null;
+const fmtPhone = p => { p = String(p || '').replace(/\D/g, '').slice(-9); return p.length === 9 ? `+998 ${p.slice(0,2)} ${p.slice(2,5)} ${p.slice(5,7)} ${p.slice(7)}` : ''; };
+const coinSvg = `<svg class="coin" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#e5a91c"/><stop offset="1" stop-color="#a8740a"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="url(#cg)"/><circle cx="24" cy="24" r="16.500" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><text x="24" y="31" text-anchor="middle" font-size="22" font-weight="800" fill="#6b4408">T</text></svg>`;
+function meCoins() {
+  if (!PROF) return '<div class="card empty">Yuklanmoqda…</div>';
+  const c = PROF.coins, ok = c.balance >= c.cost, pct = Math.min(100, Math.round(c.balance / c.cost * 100));
+  const st = { new: ['Kutilmoqda', 'no'], done: ["Bog'lanildi", ''] };
+  return `<div class="card coinbox">${coinSvg}<div class="cn">${num(c.balance)}</div><div class="sub">tanga</div>
+    <div class="bar"><i style="width:${pct}%"></i></div><div class="sub">${num(c.balance)} / ${num(c.cost)} tanga${PROF.gift ? ' · Sovg\'a: <b>' + esc(PROF.gift) + '</b>' : ''}</div>
+    <button class="btn gold" data-do="gift" ${ok ? '' : 'disabled'}>Sovg'ani olish</button>
+    <div class="sub" style="margin-top:8px">${ok ? 'Tangalaringiz yetarli. Tugmani bosing.' : 'Yana ' + num(c.cost - c.balance) + ' tanga kerak'}</div></div>
+    <div class="card"><h2>Qanday ishlaydi</h2>
+      <div class="step"><i>1</i><div>Har <b>1 kg</b> yukingiz uchun <b>1 tanga</b> beriladi. Tangalar konkurs reytingiga ta'sir qilmaydi.</div></div>
+      <div class="step"><i>2</i><div><b>${num(c.cost)} tanga</b> yig'ilganda «Sovg'ani olish» tugmasi ochiladi.</div></div>
+      <div class="step"><i>3</i><div>Tugmani bossangiz ${num(c.cost)} tanga hisobingizdan yechiladi va biz siz bilan bog'lanamiz.</div></div></div>` +
+    (PROF.requests.length ? `<div class="card"><h2>So'rovlarim</h2>${PROF.requests.map(q => `<div class="row"><div>${esc(q.at)}<small>${num(q.cost)} tanga</small></div><span class="badge ${st[q.status][1]}">${st[q.status][0]}</span></div>`).join('')}</div>` : '');
+}
+function drawMe() {
+  if (!S.customer) { $('#main').innerHTML = meKonkurs(); return; }
+  const pc = PROF && PROF.customer, ph = pc ? fmtPhone(pc.phone) : '';
+  $('#main').innerHTML = `<div class="card prof"><div class="ava">${esc((S.customer.name || S.customer.code || '?').trim().charAt(0).toUpperCase())}</div>
+    <div><b>${esc(S.customer.name || 'Mijoz')}</b><small>ID: ${esc(S.customer.code)}</small>${ph ? `<small>${ph}</small>` : ''}${pc && pc.pickup ? `<small>Filial: ${esc(pc.pickup)}</small>` : ''}</div></div>
+    <div class="seg2"><button data-psub="k" class="${psub === 'k' ? 'on' : ''}">Konkurs</button><button data-psub="c" class="${psub === 'c' ? 'on' : ''}">Tangalar</button></div>
+    <div style="margin-top:12px">${psub === 'k' ? meKonkurs() : meCoins()}</div>`;
+}
+async function viewMe() {
+  drawMe();
+  if (S.customer) { try { PROF = await api('profile'); if (tab === 'me') drawMe(); } catch (e) {} }
 }
 
 function viewTop() {
@@ -234,6 +282,8 @@ const ADM = {
   parcels:   ['box',      'Yuklar',            "Excel yuklash, o'chirish"],
   find:      ['search',   'Mijozni topish',    "ID, ism yoki telefon bo'yicha"],
   prizes:    ['gift',     'Sovrinlar',         "3 ta sovrin va qoidalar"],
+  gifts:     ['gift',     "Sovg'a so'rovlari", "Tanga bilan sovg'a so'raganlar"],
+  coins:     ['coin',     'Tangalar',          "Tanga narxi va sovg'a nomi"],
   reveal:    ['eye',      'Natijalar',         "4-100 o'rin kilosini yashirish"],
   season:    ['calendar', 'Mavsum',            "Nomi, sanalar, filial"],
   winners:   ['cup',      "G'oliblar telefoni", "Top 3 va telefonlari"],
@@ -259,6 +309,8 @@ const SEC = {
     <button class="btn" data-do="save">Saqlash</button></div>
     <div class="card"><h2>Mavsumni yakunlash</h2><div class="sub" style="margin-top:6px">Tugagan mavsumning Top 3 g'oliblari va sovrinlari «G'oliblar» bo'limida hamma uchun saqlanib qoladi. Yangi mavsumga o'tishdan oldin shuni bosing, keyin yuqorida yangi sanalar va sovrinlarni yozing.</div>
     <button class="btn gold" data-do="closeseason">G'oliblarni arxivga saqlash</button></div>`,
+  gifts: () => `<div class="seg2"><button data-do="giftfilter" data-s="new" class="${GST === 'new' ? 'on' : ''}">Yangi</button><button data-do="giftfilter" data-s="done" class="${GST === 'done' ? 'on' : ''}">Bajarilgan</button></div><div id="adm_body" class="empty">Yuklanmoqda…</div>`,
+  coins: () => `<div class="card"><div class="sub">Har 1 kg yuk uchun 1 tanga beriladi. Konkurs reytingiga ta'sir qilmaydi.</div>${fld('coin_cost', "Sovg'a uchun kerakli tanga soni", 'number', '25')}${fld('coin_gift', "Sovg'a nomi (ixtiyoriy)", 'text', 'Masalan: 5 kg bepul yetkazish')}<button class="btn" data-do="save">Saqlash</button></div>`,
   reveal: () => { const o = String(S.settings.reveal) === '1'; return `<div class="card"><h2>${o ? 'Hozir: hammasi ochiq' : 'Hozir: 4-100 o\'rin yashirin'}</h2>
     <div class="sub" style="margin-top:6px">1, 2, 3-o'rinlarning kilosi har doim hammaga ko'rinadi. Yashirilganda 4-100 o'rindagilarning kilosi boshqalarga «Yashirin» deb chiqadi (o'z natijasini har kim to'liq ko'radi). Konkurs tugagach ochib yuboring.</div>
     <button class="btn ${o ? '' : 'gold'}" data-do="reveal" data-v="${o ? '0' : '1'}">${o ? 'Qayta yashirish' : "Hammaga ochish"}</button></div>`; },
@@ -276,7 +328,14 @@ const SEC = {
       ${ok ? '' : '<div class="sub" style="margin-top:8px">Avval «Sovrinlar» bo\'limida 3 ta sovrinni yozib saqlang.</div>'}
       <button class="btn gold" data-do="announce" ${ok ? '' : 'disabled'}>${icon('send')}Sovrin e'lonini yuborish</button><div class="msg" id="r_ann" hidden></div></div>`; })())
 };
+let GST = 'new';
 const HOOK = {
+  async gifts() {
+    const l = await api('gifts', { status: GST }); const bd = $('#adm_body'); if (!bd) return; bd.className = '';
+    bd.innerHTML = l.length ? `<div class="card">${l.map(g => `<div class="row"><div><b>${esc(g.name || 'Mijoz')}</b><small>${esc(g.code)} · ${num(g.cost)} tanga</small><small><a href="tel:+998${esc(g.phone)}" style="color:var(--brand);font-weight:700">${fmtPhone(g.phone)}</a> · ${esc(g.at)}</small></div>
+      <button class="mini" data-do="giftdone" data-id="${g.id}" data-st="${GST === 'new' ? 'done' : 'new'}">${GST === 'new' ? "Bog'lanildi" : 'Qaytarish'}</button></div>`).join('')}</div>` : '<div class="card empty">So\'rov yo\'q</div>';
+    document.querySelectorAll('.seg2 [data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === GST));
+  },
   async stats() {
     const r = await api('stats'); const T = [['customers','Mijozlar bazasida'],['with_phone','Telefoni bor'],['registered',"Ro'yxatdan o'tgan"],['users','Botga kirganlar'],['parcels','Mavsumdagi yuklar'],['active','Yuki bor mijozlar'],['kg','Jami kg']];
     $('#adm_body').className = ''; $('#adm_body').innerHTML = '<div class="stats">' + T.map(t => `<div class="stat"><b>${num(r[t[0]])}</b><span>${t[1]}</span></div>`).join('') + '</div>';
@@ -424,6 +483,22 @@ const actions = {
     if (b.dataset.v === '1' && !await ask("4-100 o'rin natijalari hammaga ochilsinmi?")) return;
     await api('save', {reveal: b.dataset.v}); S = await api('state'); render(); notify(b.dataset.v === '1' ? 'Hammaga ochildi' : 'Yashirildi');
   },
+  async gift() {
+    const ph = PROF && PROF.customer ? String(PROF.customer.phone || '').slice(-9) : '';
+    const sh = document.createElement('div'); sh.className = 'sheet';
+    sh.innerHTML = `<div class="box"><h2>Sovg'ani olish</h2><div class="sub">Sizga aloqaga chiqishimiz uchun telefon raqamingizni kiriting.</div>
+      <label>Telefon raqam</label><input id="g_ph" type="tel" inputmode="tel" value="${ph ? '+998 ' + ph : '+998 '}" placeholder="+998 90 123 45 67">
+      <button class="btn gold" data-do="giftsend">Tayyor</button><button class="out" data-close="1" style="margin-top:10px">Bekor qilish</button></div>`;
+    document.body.appendChild(sh);
+  },
+  async giftsend(b) {
+    const r = await api('redeem', { phone: $('#g_ph').value });
+    const box = document.querySelector('.sheet .box');
+    box.innerHTML = `<h2>So'rovingiz qabul qilindi</h2><div class="sub">Tez orada siz bilan bog'lanamiz.</div><button class="btn" data-close="1">Yopish</button>`;
+    PROF = await api('profile'); if (tab === 'me') drawMe();
+  },
+  async giftfilter(b) { GST = b.dataset.s; await HOOK.gifts(); },
+  async giftdone(b) { await api('gift_done', { id: b.dataset.id, status: b.dataset.st }); await HOOK.gifts(); },
   async closeseason() {
     if (!await ask("Joriy mavsum g'oliblari arxivga saqlansinmi?")) return;
     const r = await api('close_season'); HALL = null; notify(r.title + ': ' + r.count + " ta g'olib saqlandi");
@@ -472,7 +547,9 @@ const actions = {
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   hap(b.dataset.do ? 'medium' : 'light');
-  if (b.dataset.exit) { b.disabled = true; try { await api('admin_exit'); } catch (err) { b.disabled = false; return notify(err.message); } tab = 'me'; adm = null; await load(); scrollTo(0, 0); }
+  if (b.dataset.psub) { psub = b.dataset.psub; drawMe(); }
+  else if (b.dataset.close) { const sh = document.querySelector('.sheet'); if (sh) sh.remove(); }
+  else if (b.dataset.exit) { b.disabled = true; try { await api('admin_exit'); } catch (err) { b.disabled = false; return notify(err.message); } tab = 'me'; adm = null; await load(); scrollTo(0, 0); }
   else if (b.dataset.tab) { tab = b.dataset.tab; if (tab === 'admin') adm = null; render(); scrollTo(0, 0); if (tab !== 'admin') load(); }
   else if (b.dataset.adm !== undefined) { adm = b.dataset.adm || null; render(); scrollTo(0, 0); }
   else if (b.dataset.do) { b.disabled = true; try { await actions[b.dataset.do](b); hap('ok'); } catch (err) { hap('err'); notify(err.message); } b.disabled = false; }
