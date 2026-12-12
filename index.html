@@ -118,6 +118,46 @@ select.fld,select{width:100%;padding:12px;border:1px solid var(--line);border-ra
 .sheet{position:fixed;inset:0;background:#2b142466;display:flex;align-items:flex-end;justify-content:center;z-index:50}
 .sheet .box{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
 .sheet h2{margin:0 0 6px}
+
+.coin3{width:92px;height:92px;margin:0 auto;perspective:500px}
+.c3d{position:relative;width:92px;height:92px;transform-style:preserve-3d;animation:cspin 5s linear infinite}
+.cf,.ce{position:absolute;inset:0;border-radius:50%}
+.ce{background:linear-gradient(90deg,#a8740a,#f3c64a,#a8740a)}
+.cf{display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,#fff1b8 0,#f0bd35 38%,#c68a0e 75%,#8d5f06 100%);box-shadow:inset 0 0 0 3px #fff3;backface-visibility:hidden;overflow:hidden}
+.cf.back{transform:rotateY(180deg) translateZ(5px)}.cf.front{transform:translateZ(5px)}
+.cf::before{content:"";position:absolute;inset:7px;border-radius:50%;border:2px solid #fff9;box-shadow:inset 0 0 6px #7a50055e}
+.cf .face{position:relative;width:60px;height:60px;border-radius:50%;background:#fffdf6;display:grid;place-items:center;box-shadow:inset 0 0 0 1.500px #e6b73a}
+.cf .face img{width:50px;height:auto;display:block}
+.cf::after{content:"";position:absolute;inset:-30% -60%;background:linear-gradient(105deg,transparent 42%,#ffffffcc 50%,transparent 58%);animation:cshine 2.6s ease-in-out infinite}
+@keyframes cspin{to{transform:rotateY(360deg)}}
+@keyframes cshine{0%,40%{transform:translateX(-70%)}100%{transform:translateX(70%)}}
+@media (prefers-reduced-motion:reduce){.c3d,.cf::after{animation:none!important}}
+.ptrow{display:flex;gap:10px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.ptrow .pi{flex:1;min-width:0}.ptrow small{display:block;color:var(--mute);font-size:12px}.ptrow b{display:block}
+.picker{position:fixed;inset:0;background:#fff;z-index:60;display:flex;flex-direction:column}
+.ptop{display:flex;gap:8px;padding:10px;align-items:center;background:#fff;box-shadow:0 2px 10px #2b142414;z-index:3}
+.ptop input{margin:0;flex:1}.ptop button{border:0;background:#a8268214;color:var(--brand);width:42px;height:42px;border-radius:12px;font:700 20px inherit;font-family:inherit;flex:none}
+.pres{position:absolute;left:10px;right:10px;top:64px;max-height:46%;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 8px 28px #2b142433;z-index:4}
+.pres .it{display:flex;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;font:inherit;color:var(--text)}
+.pres .it small{display:block;color:var(--mute);font-size:12px}
+.pwrap{position:relative;flex:1;min-height:0}
+.tmap{position:absolute;inset:0;overflow:hidden;background:#e8e4ea;touch-action:none;user-select:none;-webkit-user-select:none}
+.tmap .tl,.tmap .mk{position:absolute;inset:0}
+.tmap img.t{position:absolute;max-width:none;pointer-events:none}
+.tmap .zb{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.tmap .zb button{width:38px;height:38px;border-radius:10px;border:0;background:#fff;box-shadow:0 2px 8px #2b142433;font:700 20px inherit;font-family:inherit;color:var(--text)}
+.tmap .at{position:absolute;left:6px;bottom:4px;font-size:10px;color:#444;background:#ffffffb0;padding:1px 5px;border-radius:6px;z-index:2}
+.pin{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:auto}
+.pin img{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 10px #2b142455;background:#fff;object-fit:cover}
+.pin b{margin-top:2px;font:700 11px inherit;font-family:inherit;background:#fff;color:var(--brand);padding:1px 7px;border-radius:9px;box-shadow:0 1px 5px #2b142433;white-space:nowrap}
+.pin.on img{border-color:var(--lime);width:48px;height:48px}.pin.on b{background:var(--brand);color:#fff}
+.pin.dot img{border-color:var(--brand)}
+.pcard{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:#fff;border-radius:18px;box-shadow:0 8px 30px #2b142444;padding:14px;z-index:3}
+.pcard h3{margin:0 0 6px;font-size:18px}.pcard .ln{font-size:14px;margin:3px 0;color:var(--text)}.pcard .ln span{color:var(--mute)}
+.pcard a{color:var(--brand);font-weight:700;text-decoration:none}
+.pcard .btn{margin-top:10px}
+.btn:disabled{opacity:.45}
+.ava .ic{width:22px;height:22px;margin:0}
 </style>
 </head>
 <body>
@@ -147,6 +187,7 @@ const PATHS = {
   eye:'<path class="f" d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
   crown:'<path class="f" d="M3.500 8l4.500 4 4-7 4 7 4.500-4-1.500 11h-14z"/><path d="M3.500 8l4.500 4 4-7 4 7 4.500-4-1.500 11h-14zM6.500 21.500h11"/>',
   coin:'<circle class="f" cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="5.500"/><path d="M12 9.500v5"/>',
+  pin:'<path class="f" d="M12 21s-7-6.200-7-11.500A7 7 0 0119 9.500C19 14.800 12 21 12 21z"/><path d="M12 21s-7-6.200-7-11.500A7 7 0 0119 9.500C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
   back:'<path d="M15 5l-7 7 7 7"/>'
 };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`;
@@ -217,21 +258,149 @@ function meKonkurs() {
 }
 
 
+
+/* ================= Xarita (tashqi kutubxonasiz) ================= */
+function TinyMap(box, o = {}) {
+  const T = 256, URL = o.tiles || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const m = { z: o.zoom || 11, cx: .5, cy: .5 }, tiles = new Map(), marks = [];
+  const ll2n = (lat, lng) => { const s = Math.sin(lat * Math.PI / 180); return [(lng + 180) / 360, .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; };
+  const n2ll = (x, y) => { const n = Math.PI * (1 - 2 * y); return [180 / Math.PI * Math.atan(.5 * (Math.exp(n) - Math.exp(-n))), x * 360 - 180]; };
+  box.classList.add('tmap');
+  box.innerHTML = '<div class="tl"></div><div class="mk"></div><div class="zb"><button type="button" data-zz="1">+</button><button type="button" data-zz="-1">&minus;</button></div><div class="at">&copy; OpenStreetMap</div>';
+  const tl = box.querySelector('.tl'), mk = box.querySelector('.mk');
+  const size = () => [box.clientWidth || 300, box.clientHeight || 300];
+  function render() {
+    const [W, H] = size(), tz = Math.max(1, Math.min(18, Math.round(m.z))), sc = Math.pow(2, m.z - tz), n = Math.pow(2, tz);
+    const wx = m.cx * n * T, wy = m.cy * n * T, need = new Set();
+    for (let tx = Math.floor((wx - W / 2 / sc) / T); tx <= Math.floor((wx + W / 2 / sc) / T); tx++)
+      for (let ty = Math.floor((wy - H / 2 / sc) / T); ty <= Math.floor((wy + H / 2 / sc) / T); ty++) {
+        if (ty < 0 || ty >= n) continue;
+        const key = tz + '/' + tx + '/' + ty; need.add(key);
+        let im = tiles.get(key);
+        if (!im) { im = new Image(); im.className = 't'; im.alt = ''; im.draggable = false; im.src = URL.replace('{z}', tz).replace('{x}', ((tx % n) + n) % n).replace('{y}', ty); tl.appendChild(im); tiles.set(key, im); }
+        im.style.left = (W / 2 + (tx * T - wx) * sc) + 'px'; im.style.top = (H / 2 + (ty * T - wy) * sc) + 'px'; im.style.width = im.style.height = (T * sc + .6) + 'px';
+      }
+    for (const [k, im] of tiles) if (!need.has(k)) { im.remove(); tiles.delete(k); }
+    for (const p of marks) { const [nx, ny] = ll2n(p.lat, p.lng); p.el.style.transform = `translate(${W / 2 + (nx * n * T - wx) * sc}px,${H / 2 + (ny * n * T - wy) * sc}px)`; }
+  }
+  function zoomAt(z2, px, py) {
+    z2 = Math.max(2, Math.min(18, z2)); const [W, H] = size(), k1 = T * Math.pow(2, m.z), k2 = T * Math.pow(2, z2);
+    const nx = m.cx + (px - W / 2) / k1, ny = m.cy + (py - H / 2) / k1;
+    m.z = z2; m.cx = nx - (px - W / 2) / k2; m.cy = Math.max(.001, Math.min(.999, ny - (py - H / 2) / k2)); render();
+  }
+  const pt = new Map(); let moved = 0, d0 = 0;
+  const dist = () => { const a = [...pt.values()]; return Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); };
+  box.addEventListener('pointerdown', e => { if (e.target.closest('.zb')) return; try { box.setPointerCapture(e.pointerId); } catch (_) {} pt.set(e.pointerId, [e.clientX, e.clientY]); if (pt.size === 1) moved = 0; if (pt.size === 2) d0 = dist(); });
+  box.addEventListener('pointermove', e => {
+    const p = pt.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy);
+    if (pt.size === 1) { const k = T * Math.pow(2, m.z); m.cx -= dx / k; m.cy = Math.max(.001, Math.min(.999, m.cy - dy / k)); pt.set(e.pointerId, [e.clientX, e.clientY]); render(); }
+    else if (pt.size === 2) { pt.set(e.pointerId, [e.clientX, e.clientY]); const d1 = dist(), r = box.getBoundingClientRect(), a = [...pt.values()]; if (d0 > 0) zoomAt(m.z + Math.log2(d1 / d0), (a[0][0] + a[1][0]) / 2 - r.left, (a[0][1] + a[1][1]) / 2 - r.top); d0 = d1; }
+  });
+  const up = e => {
+    if (!pt.has(e.pointerId)) return; const single = pt.size === 1; pt.delete(e.pointerId);
+    if (single && moved < 8 && e.type === 'pointerup') {
+      const el = document.elementFromPoint(e.clientX, e.clientY), pin = el && el.closest && el.closest('.pin');
+      if (pin && pin.dataset.id !== undefined) o.onMarker && o.onMarker(pin.dataset.id);
+      else if (o.onTap) { const [W, H] = size(), r = box.getBoundingClientRect(), k = T * Math.pow(2, m.z); o.onTap(...n2ll(m.cx + (e.clientX - r.left - W / 2) / k, m.cy + (e.clientY - r.top - H / 2) / k)); }
+    }
+  };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('wheel', e => { e.preventDefault(); const r = box.getBoundingClientRect(); zoomAt(m.z - e.deltaY / 300, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  box.addEventListener('click', e => { const b = e.target.closest('[data-zz]'); if (b) { const [W, H] = size(); zoomAt(Math.round(m.z) + (+b.dataset.zz), W / 2, H / 2); } });
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(render) : null; if (ro) ro.observe(box);
+  return {
+    setView(lat, lng, z) { [m.cx, m.cy] = ll2n(lat, lng); if (z) m.z = z; render(); },
+    setMarkers(list) {
+      marks.splice(0).forEach(p => p.el.remove());
+      for (const p of list) { const el = document.createElement('div'); el.className = 'pin ' + (p.cls || ''); el.dataset.id = p.id; el.innerHTML = p.html; mk.appendChild(el); marks.push({ ...p, el }); }
+      render();
+    },
+    select(id) { marks.forEach(p => p.el.classList.toggle('on', String(p.id) === String(id))); },
+    fit(list) {
+      if (!list.length) return; const ps = list.map(p => ll2n(p.lat, p.lng)), [W, H] = size();
+      const x0 = Math.min(...ps.map(p => p[0])), x1 = Math.max(...ps.map(p => p[0])), y0 = Math.min(...ps.map(p => p[1])), y1 = Math.max(...ps.map(p => p[1]));
+      m.cx = (x0 + x1) / 2; m.cy = (y0 + y1) / 2;
+      const span = Math.max((x1 - x0) * 1.4, (y1 - y0) * 1.4, 1e-6); m.z = Math.max(3, Math.min(15, Math.log2(Math.min(W, H) / (T * span)))); render();
+    },
+    render, destroy() { if (ro) ro.disconnect(); }
+  };
+}
+
+/* ================= Punkt tanlash ================= */
+let PK = null;
+const tel = p => String(p || '').replace(/[^\d+]/g, '');
+async function openPicker(mode = 'choose', cb) {
+  if (document.querySelector('.picker')) return;
+  try { sessionStorage.setItem('pk', '1'); } catch (_) {}
+  const el = document.createElement('div'); el.className = 'picker';
+  el.innerHTML = `<div class="ptop"><button type="button" data-pk="close" aria-label="Yopish">&times;</button><input id="pk_q" placeholder="${mode === 'pick' ? 'Qidirish yoki xaritaga bosing' : 'Punkt nomini yozing'}" autocomplete="off"></div>
+    <div class="pres" id="pk_res" hidden></div><div class="pwrap"><div id="pk_map" style="position:absolute;inset:0"></div><div class="pcard" id="pk_card" hidden></div></div>`;
+  document.body.appendChild(el);
+  let data = { points: [], me: null, base: '' };
+  if (mode === 'choose') { try { data = await api('points'); } catch (e) { notify(e.message); el.remove(); return; } }
+  else data = { points: (cb.points || []), me: null, base: '' };
+  const pts = data.points, geo = pts.filter(p => p.lat != null && p.lng != null);
+  const map = TinyMap($('#pk_map'), { zoom: 11, onMarker: id => show(+id), onTap: mode === 'pick' ? (lat, lng) => { cb.onPick(lat, lng); drawPick(lat, lng); } : null });
+  PK = { el, map, data };
+  const pin = (p, cls = '') => ({ id: p.id, lat: p.lat, lng: p.lng, cls, html: `<img src="pin.png" alt=""><b>${esc(p.name)}</b>` });
+  let sel = null;
+  function drawPick(lat, lng) { map.setMarkers([{ id: 'x', lat, lng, cls: 'on', html: '<img src="pin.png" alt=""><b>Shu yerda</b>' }]); }
+  function show(id) {
+    const p = pts.find(x => x.id === id); if (!p) return; sel = id; map.select(id);
+    if (p.lat != null) map.setView(p.lat, p.lng, Math.max(14, 0));
+    const mine = data.me === p.id, base = data.base && data.base.toUpperCase() === p.name.toUpperCase();
+    const c = $('#pk_card'); c.hidden = false; $('#pk_res').hidden = true;
+    c.innerHTML = `<h3>${esc(p.name)}${base ? ' <span class="badge">Sizning filialingiz</span>' : ''}</h3>
+      ${p.address ? `<div class="ln"><span>Manzil:</span> ${esc(p.address)}</div>` : ''}${p.phone ? `<div class="ln"><span>Telefon:</span> <a href="tel:${esc(tel(p.phone))}">${esc(p.phone)}</a></div>` : ''}
+      ${p.hours ? `<div class="ln"><span>Ish vaqti:</span> ${esc(p.hours)}</div>` : ''}${p.note ? `<div class="ln"><span>${esc(p.note)}</span></div>` : ''}
+      ${p.lat != null ? `<div class="ln"><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener">Xaritada ochish</a></div>` : ''}
+      <button class="btn" data-pk="choose" data-id="${p.id}" ${mine ? 'disabled' : ''}>${mine ? 'Tanlangan' : 'Tanlash'}</button>`;
+  }
+  PK.show = show;
+  if (mode === 'pick') { if (cb.lat != null) { map.setView(cb.lat, cb.lng, 15); drawPick(cb.lat, cb.lng); } else map.setView(40.3864, 71.7864, 11); }
+  else {
+    map.setMarkers(geo.map(p => pin(p)));
+    if (data.me) { const mp = geo.find(p => p.id === data.me); if (mp) { map.setView(mp.lat, mp.lng, 13); show(mp.id); } else map.fit(geo); }
+    else if (geo.length) map.fit(geo); else map.setView(40.3864, 71.7864, 11);
+  }
+  const q = $('#pk_q');
+  q.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase(), res = $('#pk_res');
+    if (!v) { res.hidden = true; return; }
+    const list = (mode === 'pick' ? [] : pts).filter(p => (p.name + ' ' + p.address).toLowerCase().includes(v)).slice(0, 30);
+    res.hidden = false;
+    res.innerHTML = list.length ? list.map(p => `<button type="button" class="it" data-pk="show" data-id="${p.id}"><div><b>${esc(p.name)}</b><small>${esc(p.address || 'Manzil kiritilmagan')}</small></div></button>`).join('') : '<div class="empty" style="padding:16px">Hech narsa topilmadi</div>';
+  });
+  if (mode === 'choose' && !geo.length && pts.length) { q.value = ''; $('#pk_res').hidden = false; $('#pk_res').innerHTML = pts.map(p => `<button type="button" class="it" data-pk="show" data-id="${p.id}"><div><b>${esc(p.name)}</b><small>${esc(p.address || '')}</small></div></button>`).join(''); }
+}
+function closePicker() { if (PK) { PK.map.destroy(); PK.el.remove(); PK = null; } }
+async function choosePoint(id, confirm) {
+  const r = await api('set_point', { id, confirm: confirm ? '1' : '' });
+  if (r.need_confirm) {
+    const sh = document.createElement('div'); sh.className = 'sheet'; sh.style.zIndex = 80;
+    sh.innerHTML = `<div class="box"><h2>Eslatma</h2><div class="sub" style="white-space:pre-line">${esc(r.warn)}</div><div class="sub" style="margin-top:8px">Hozirgi balans: <b>${num(r.balance)} tanga</b></div>
+      <button class="btn" data-pk="agree" data-id="${id}">Roziman</button><button class="out" data-close="1" style="margin-top:10px">Bekor qilish</button></div>`;
+    document.body.appendChild(sh); return;
+  }
+  closePicker(); document.querySelectorAll('.sheet').forEach(x => x.remove());
+  PROF = await api('profile'); if (tab === 'me') drawMe();
+  notify(r.reset ? "Punkt almashtirildi. Tanga balansingiz 0 ga tushdi." : 'Punkt tanlandi');
+}
+
 let psub = 'k', PROF = null;
 const fmtPhone = p => { p = String(p || '').replace(/\D/g, '').slice(-9); return p.length === 9 ? `+998 ${p.slice(0,2)} ${p.slice(2,5)} ${p.slice(5,7)} ${p.slice(7)}` : ''; };
-const coinSvg = `<svg class="coin" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#e5a91c"/><stop offset="1" stop-color="#a8740a"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="url(#cg)"/><circle cx="24" cy="24" r="16.500" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><text x="24" y="31" text-anchor="middle" font-size="22" font-weight="800" fill="#6b4408">T</text></svg>`;
+const coinSvg = `<div class="coin3" aria-hidden="true"><div class="c3d">${[-3.600,-1.800,0,1.800,3.600].map(z => `<div class="ce" style="transform:translateZ(${z}px)"></div>`).join('')}
+  <div class="cf front"><div class="face"><img src="logo.png" alt=""></div></div><div class="cf back"><div class="face"><img src="logo.png" alt=""></div></div></div></div>`;
 function meCoins() {
   if (!PROF) return '<div class="card empty">Yuklanmoqda…</div>';
   const c = PROF.coins, ok = c.balance >= c.cost, pct = Math.min(100, Math.round(c.balance / c.cost * 100));
   const st = { new: ['Kutilmoqda', 'no'], done: ["Bog'lanildi", ''] };
   return `<div class="card coinbox">${coinSvg}<div class="cn">${num(c.balance)}</div><div class="sub">tanga</div>
     <div class="bar"><i style="width:${pct}%"></i></div><div class="sub">${num(c.balance)} / ${num(c.cost)} tanga${PROF.gift ? ' · Sovg\'a: <b>' + esc(PROF.gift) + '</b>' : ''}</div>
-    <button class="btn gold" data-do="gift" ${ok ? '' : 'disabled'}>Sovg'ani olish</button>
-    <div class="sub" style="margin-top:8px">${ok ? 'Tangalaringiz yetarli. Tugmani bosing.' : 'Yana ' + num(c.cost - c.balance) + ' tanga kerak'}</div></div>
-    <div class="card"><h2>Qanday ishlaydi</h2>
-      <div class="step"><i>1</i><div>Har <b>1 kg</b> yukingiz uchun <b>1 tanga</b> beriladi. Tangalar konkurs reytingiga ta'sir qilmaydi.</div></div>
-      <div class="step"><i>2</i><div><b>${num(c.cost)} tanga</b> yig'ilganda «Sovg'ani olish» tugmasi ochiladi.</div></div>
-      <div class="step"><i>3</i><div>Tugmani bossangiz ${num(c.cost)} tanga hisobingizdan yechiladi va biz siz bilan bog'lanamiz.</div></div></div>` +
+    <button class="btn gold" data-do="gift" ${ok && PROF.point ? '' : 'disabled'}>Sovg'ani olish</button>
+    <div class="sub" style="margin-top:8px">${!ok ? 'Yana ' + num(c.cost - c.balance) + ' tanga kerak' : !PROF.point ? 'Avval punktingizni tanlang' : 'Tangalaringiz yetarli. Tugmani bosing.'}</div></div>
+    <div class="card"><h2>Qanday ishlaydi</h2>${String(S.settings.coin_how || '').split('\n').map(x => x.trim()).filter(Boolean).map((x, i) => `<div class="step"><i>${i + 1}</i><div>${esc(x.replace(/\{cost\}/g, num(c.cost)))}</div></div>`).join('')}</div>` +
     (PROF.requests.length ? `<div class="card"><h2>So'rovlarim</h2>${PROF.requests.map(q => `<div class="row"><div>${esc(q.at)}<small>${num(q.cost)} tanga</small></div><span class="badge ${st[q.status][1]}">${st[q.status][0]}</span></div>`).join('')}</div>` : '');
 }
 function drawMe() {
@@ -239,12 +408,17 @@ function drawMe() {
   const pc = PROF && PROF.customer, ph = pc ? fmtPhone(pc.phone) : '';
   $('#main').innerHTML = `<div class="card prof"><div class="ava">${esc((S.customer.name || S.customer.code || '?').trim().charAt(0).toUpperCase())}</div>
     <div><b>${esc(S.customer.name || 'Mijoz')}</b><small>ID: ${esc(S.customer.code)}</small>${ph ? `<small>${ph}</small>` : ''}${pc && pc.pickup ? `<small>Filial: ${esc(pc.pickup)}</small>` : ''}</div></div>
+    <div class="card" style="padding:14px"><div class="ptrow" style="margin:0;padding:0;border:0"><div class="ava" style="width:42px;height:42px;background:#a8268214;color:var(--brand)">${icon('pin')}</div>
+      <div class="pi">${PROF && PROF.point ? `<b>${esc(PROF.point.name)}</b><small>${esc(PROF.point.address || 'Tanlangan punkt')}</small>` : `<b>Punkt tanlanmagan</b><small>Tangalar uchun punktni tanlang</small>`}</div>
+      <button class="mini" data-do="pickpt">${PROF && PROF.point ? "O'zgartirish" : 'Punkt tanlash'}</button></div></div>
     <div class="seg2"><button data-psub="k" class="${psub === 'k' ? 'on' : ''}">Konkurs</button><button data-psub="c" class="${psub === 'c' ? 'on' : ''}">Tangalar</button></div>
     <div style="margin-top:12px">${psub === 'k' ? meKonkurs() : meCoins()}</div>`;
 }
 async function viewMe() {
   drawMe();
-  if (S.customer) { try { PROF = await api('profile'); if (tab === 'me') drawMe(); } catch (e) {} }
+  if (S.customer) { try { PROF = await api('profile'); if (tab === 'me') drawMe();
+    let seen = false; try { seen = !!sessionStorage.getItem('pk'); } catch (_) {}
+    if (PROF.customer && !PROF.point && !seen && tab === 'me') openPicker('choose'); } catch (e) {} }
 }
 
 function viewTop() {
@@ -283,6 +457,7 @@ const ADM = {
   find:      ['search',   'Mijozni topish',    "ID, ism yoki telefon bo'yicha"],
   prizes:    ['gift',     'Sovrinlar',         "3 ta sovrin va qoidalar"],
   gifts:     ['gift',     "Sovg'a so'rovlari", "Tanga bilan sovg'a so'raganlar"],
+  points:    ['pin',      'Punktlar',          "Xarita, manzil, telefon, ish vaqti"],
   coins:     ['coin',     'Tangalar',          "Tanga narxi va sovg'a nomi"],
   reveal:    ['eye',      'Natijalar',         "4-100 o'rin kilosini yashirish"],
   season:    ['calendar', 'Mavsum',            "Nomi, sanalar, filial"],
@@ -309,8 +484,10 @@ const SEC = {
     <button class="btn" data-do="save">Saqlash</button></div>
     <div class="card"><h2>Mavsumni yakunlash</h2><div class="sub" style="margin-top:6px">Tugagan mavsumning Top 3 g'oliblari va sovrinlari «G'oliblar» bo'limida hamma uchun saqlanib qoladi. Yangi mavsumga o'tishdan oldin shuni bosing, keyin yuqorida yangi sanalar va sovrinlarni yozing.</div>
     <button class="btn gold" data-do="closeseason">G'oliblarni arxivga saqlash</button></div>`,
+  points: () => `<div id="adm_body" class="empty">Yuklanmoqda…</div>`,
   gifts: () => `<div class="seg2"><button data-do="giftfilter" data-s="new" class="${GST === 'new' ? 'on' : ''}">Yangi</button><button data-do="giftfilter" data-s="done" class="${GST === 'done' ? 'on' : ''}">Bajarilgan</button></div><div id="adm_body" class="empty">Yuklanmoqda…</div>`,
-  coins: () => `<div class="card"><div class="sub">Har 1 kg yuk uchun 1 tanga beriladi. Konkurs reytingiga ta'sir qilmaydi.</div>${fld('coin_cost', "Sovg'a uchun kerakli tanga soni", 'number', '25')}${fld('coin_gift', "Sovg'a nomi (ixtiyoriy)", 'text', 'Masalan: 5 kg bepul yetkazish')}<button class="btn" data-do="save">Saqlash</button></div>`,
+  coins: () => `<div class="card"><div class="sub">Har 1 kg yuk uchun 1 tanga beriladi. Konkurs reytingiga ta'sir qilmaydi.</div>${fld('coin_cost', "Sovg'a uchun kerakli tanga soni", 'number', '25')}${fld('coin_gift', "Sovg'a nomi (ixtiyoriy)", 'text', 'Masalan: 5 kg bepul yetkazish')}<label>«Qanday ishlaydi» matni (har qator alohida band; {cost} o'rniga tanga soni chiqadi)</label><textarea class="fld" data-k="coin_how" style="min-height:150px">${esc(S.settings.coin_how || '')}</textarea>
+    <label>Punkt almashtirganda chiqadigan eslatma</label><textarea class="fld" data-k="pt_warn" style="min-height:100px">${esc(S.settings.pt_warn || '')}</textarea><button class="btn" data-do="save">Saqlash</button></div>`,
   reveal: () => { const o = String(S.settings.reveal) === '1'; return `<div class="card"><h2>${o ? 'Hozir: hammasi ochiq' : 'Hozir: 4-100 o\'rin yashirin'}</h2>
     <div class="sub" style="margin-top:6px">1, 2, 3-o'rinlarning kilosi har doim hammaga ko'rinadi. Yashirilganda 4-100 o'rindagilarning kilosi boshqalarga «Yashirin» deb chiqadi (o'z natijasini har kim to'liq ko'radi). Konkurs tugagach ochib yuboring.</div>
     <button class="btn ${o ? '' : 'gold'}" data-do="reveal" data-v="${o ? '0' : '1'}">${o ? 'Qayta yashirish' : "Hammaga ochish"}</button></div>`; },
@@ -328,8 +505,27 @@ const SEC = {
       ${ok ? '' : '<div class="sub" style="margin-top:8px">Avval «Sovrinlar» bo\'limida 3 ta sovrinni yozib saqlang.</div>'}
       <button class="btn gold" data-do="announce" ${ok ? '' : 'disabled'}>${icon('send')}Sovrin e'lonini yuborish</button><div class="msg" id="r_ann" hidden></div></div>`; })())
 };
-let GST = 'new';
+let GST = 'new', PTE = null, PTL = [];
+const ptForm = p => `<div class="card"><label>Punkt nomi</label><input id="e_name" value="${esc(p.name || '')}" placeholder="Masalan: FF-400">
+  <label>Manzil</label><input id="e_address" value="${esc(p.address || '')}"><label>Telefon</label><input id="e_phone" value="${esc(p.phone || '')}" placeholder="+998 ...">
+  <label>Ish vaqti</label><input id="e_hours" value="${esc(p.hours || '')}" placeholder="Har kuni 09:00 – 20:00"><label>Qo'shimcha izoh (ixtiyoriy)</label><input id="e_note" value="${esc(p.note || '')}">
+  <div class="two"><div><label>Kenglik (lat)</label><input id="e_lat" value="${p.lat ?? ''}" inputmode="decimal"></div><div><label>Uzunlik (lng)</label><input id="e_lng" value="${p.lng ?? ''}" inputmode="decimal"></div></div>
+  <button class="btn" style="background:#fff;color:var(--brand);border:1px solid var(--line)" data-do="ptmap">${icon('pin')}Xaritadan belgilash</button>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:14px"><input type="checkbox" id="e_active" style="width:auto;margin:0" ${p.active === false ? '' : 'checked'}> Mijozlarga ko'rinsin</label>
+  <button class="btn" data-do="ptsave">Saqlash</button>${p.id ? '<button class="out" data-do="ptdel">Punktni o\'chirish</button>' : ''}</div>`;
+function ptRows() {
+  const v = ($('#pt_q') ? $('#pt_q').value : '').trim().toLowerCase(), l = PTL.filter(p => !v || (p.name + ' ' + p.address).toLowerCase().includes(v));
+  $('#pt_list').innerHTML = l.length ? `<div class="card">${l.map(p => `<div class="row" data-ptrow="${p.id}" style="cursor:pointer"><div><b>${esc(p.name)}</b><small>${esc(p.address || 'Manzil yo\'q')}${p.lat == null ? ' · xaritada yo\'q' : ''}</small><small>${p.users} ta mijoz tanlagan</small></div><span class="badge ${p.active ? '' : 'no'}">${p.active ? 'Faol' : 'Yashirin'}</span></div>`).join('')}</div>` : '<div class="card empty">Punkt yo\'q</div>';
+}
+function ptView() {
+  const bd = $('#adm_body'); if (!bd) return; bd.className = '';
+  if (PTE) { bd.innerHTML = `<button class="back" data-do="ptback">${icon('back')}Ro'yxat</button>` + ptForm(PTE); return; }
+  bd.innerHTML = `<div class="card"><input id="pt_q" placeholder="Punkt nomini qidiring"><button class="btn" data-do="ptnew">Yangi punkt qo'shish</button>
+    <button class="out" data-do="ptimport">Mijozlar bazasidagi filiallarni qo'shish</button><div class="sub" style="margin-top:8px">Bazadan qo'shilganlar yashirin bo'ladi. Ma'lumotini to'ldirib «Mijozlarga ko'rinsin» ni yoqing.</div></div><div id="pt_list"></div>`;
+  ptRows();
+}
 const HOOK = {
+  async points() { PTE = null; PTL = await api('pt_list'); ptView(); },
   async gifts() {
     const l = await api('gifts', { status: GST }); const bd = $('#adm_body'); if (!bd) return; bd.className = '';
     bd.innerHTML = l.length ? `<div class="card">${l.map(g => `<div class="row"><div><b>${esc(g.name || 'Mijoz')}</b><small>${esc(g.code)} · ${num(g.cost)} tanga</small><small><a href="tel:+998${esc(g.phone)}" style="color:var(--brand);font-weight:700">${fmtPhone(g.phone)}</a> · ${esc(g.at)}</small></div>
@@ -483,6 +679,23 @@ const actions = {
     if (b.dataset.v === '1' && !await ask("4-100 o'rin natijalari hammaga ochilsinmi?")) return;
     await api('save', {reveal: b.dataset.v}); S = await api('state'); render(); notify(b.dataset.v === '1' ? 'Hammaga ochildi' : 'Yashirildi');
   },
+  async pickpt() { await openPicker('choose'); },
+  async ptnew() { PTE = { active: true }; ptView(); },
+  async ptback() { PTE = null; PTL = await api('pt_list'); ptView(); },
+  async ptimport() { const r = await api('pt_import'); PTL = await api('pt_list'); ptView(); notify(r.added + " ta punkt qo'shildi"); },
+  ptread() { const g = k => $('#e_' + k).value.trim(); return { id: PTE.id || '', name: g('name'), address: g('address'), phone: g('phone'), hours: g('hours'), note: g('note'), lat: g('lat'), lng: g('lng'), active: $('#e_active').checked ? '1' : '0' }; },
+  async ptsave() { const d = actions.ptread(); await api('pt_save', d); PTE = null; PTL = await api('pt_list'); ptView(); notify('Saqlandi'); },
+  async ptdel() { if (!await ask("Punkt o'chirilsinmi? Uni tanlagan mijozlarning punkti bo'shaydi.")) return; await api('pt_delete', { id: PTE.id }); PTE = null; PTL = await api('pt_list'); ptView(); },
+  async ptmap() {
+    const d = actions.ptread(); PTE = { ...PTE, ...d, id: PTE.id, active: d.active !== '0', lat: d.lat === '' ? null : +d.lat, lng: d.lng === '' ? null : +d.lng };
+    let lat = PTE.lat, lng = PTE.lng;
+    await openPicker('pick', { points: [], lat: lat == null || isNaN(lat) ? null : lat, lng: lng == null || isNaN(lng) ? null : lng, onPick: (a, b) => { lat = a; lng = b; } });
+    const sv = document.createElement('div'); sv.className = 'pcard'; sv.id = 'pk_card';
+    sv.innerHTML = '<div class="ln"><span>Xaritaga bosib joyni belgilang</span></div><button class="btn" data-do="ptmapok">Tayyor</button>';
+    const oldc = document.querySelector('#pk_card'); if (oldc) oldc.remove();
+    document.querySelector('.pwrap').appendChild(sv); PK.pick = () => [lat, lng];
+  },
+  async ptmapok() { const [a, b] = PK.pick(); if (a == null || a === undefined) throw new Error('Avval xaritaga bosing'); PTE.lat = +a.toFixed(6); PTE.lng = +b.toFixed(6); closePicker(); ptView(); },
   async gift() {
     const ph = PROF && PROF.customer ? String(PROF.customer.phone || '').slice(-9) : '';
     const sh = document.createElement('div'); sh.className = 'sheet';
@@ -545,15 +758,25 @@ const actions = {
   }
 };
 document.addEventListener('click', async e => {
-  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const b = e.target.closest('button');
+  const pr0 = e.target.closest('[data-ptrow]'); if (!b && pr0) { PTE = PTL.find(p => p.id === +pr0.dataset.ptrow); ptView(); return; }
+  if (!b || b.disabled) return;
   hap(b.dataset.do ? 'medium' : 'light');
-  if (b.dataset.psub) { psub = b.dataset.psub; drawMe(); }
+  if (b.dataset.pk) {
+    const k = b.dataset.pk;
+    if (k === 'close') closePicker();
+    else if (k === 'show' && PK) PK.show(+b.dataset.id);
+    else if (k === 'choose') { b.disabled = true; try { await choosePoint(+b.dataset.id, false); } catch (err) { hap('err'); notify(err.message); } b.disabled = false; }
+    else if (k === 'agree') { b.disabled = true; try { await choosePoint(+b.dataset.id, true); } catch (err) { hap('err'); notify(err.message); b.disabled = false; } }
+  }
+  else if (b.dataset.psub) { psub = b.dataset.psub; drawMe(); }
   else if (b.dataset.close) { const sh = document.querySelector('.sheet'); if (sh) sh.remove(); }
   else if (b.dataset.exit) { b.disabled = true; try { await api('admin_exit'); } catch (err) { b.disabled = false; return notify(err.message); } tab = 'me'; adm = null; await load(); scrollTo(0, 0); }
   else if (b.dataset.tab) { tab = b.dataset.tab; if (tab === 'admin') adm = null; render(); scrollTo(0, 0); if (tab !== 'admin') load(); }
   else if (b.dataset.adm !== undefined) { adm = b.dataset.adm || null; render(); scrollTo(0, 0); }
   else if (b.dataset.do) { b.disabled = true; try { await actions[b.dataset.do](b); hap('ok'); } catch (err) { hap('err'); notify(err.message); } b.disabled = false; }
 });
+document.addEventListener('input', e => { if (e.target.id === 'pt_q') ptRows(); });
 document.addEventListener('change', e => { if (e.target.id === 'b_img') { const f = e.target.files[0], pv = $('#b_pv'); if (f) { pv.src = URL.createObjectURL(f); pv.hidden = false; } else pv.hidden = true; } });
 const shown = new Promise(ok => setTimeout(ok, 1700));
 Promise.all([load(), shown]).then(() => $('#splash').classList.add('hide'));
